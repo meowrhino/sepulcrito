@@ -27,7 +27,7 @@ body { --nombre: clamp(21px, 2.2vw, 32px); }
 /* Una sola letra para leer (--letra, 13 px, en minúscula): los textos, el menú, los pies.
    Las otras son rótulos: Anton, el nombre; Pinyon, el lema; y el título de cada sección. */
 body { background: var(--fondo); color: var(--tinta); font: 13px/1.4 var(--letra); }
-.menu, .pantalla-texto, .ficha, .parte, .enlaces, .siguiente { text-transform: lowercase; }
+.menu, .pantalla-texto, .ficha, .enlaces, .siguiente { text-transform: lowercase; }
 body:not(.home) { padding-bottom: var(--pie); }
 img { display: block; max-width: 100%; height: auto; }
 video { display: block; background: #000; max-width: 100%; height: auto; }
@@ -54,7 +54,7 @@ body:not(.home) .menu a { background: var(--fondo); }
 .menu.letras a { padding: 8px 11px; line-height: 28px; text-transform: lowercase; }
 body:not(.home) .menu.letras a { background: none; }
 body:not(.home) .menu.letras { background: var(--fondo); }
-@media (min-width: 701px) { body.pieza .menu.letras { background: none; } body.pieza .menu.letras a[aria-current] { background: var(--fondo); } }   /* solo la sección en la que se está, para que se lea */
+body.pieza .menu.letras { background: none; } body.pieza .menu.letras a[aria-current] { background: var(--fondo); }   /* solo la sección en la que se está, para que se lea */
 .menu.letras .menu-casa svg { width: .8em; height: .8em; vertical-align: -.02em; }
 
 /* el loader de la transición (css/transicion.css): una estrella que late */
@@ -80,9 +80,9 @@ body:not(.home) .menu.letras { background: var(--fondo); }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .cielo h1, .cabecera h1, .proyecto-titulo { font-family: var(--titular); font-weight: 400; }
-.siguiente, .enlaces a, .partes a, .saltos a, .puertas a, .firma a, .texto a { text-decoration: none; }
-.enlaces a:hover, a.pieza-titulo:hover, .firma a:hover, .texto a:hover { text-decoration: underline; }
-.saltos a:hover, .puertas a:hover, .saltos a:focus-visible, .puertas a:focus-visible { color: var(--activa); }
+.siguiente, .enlaces a, .partes a, .puertas a, .firma a, .texto a { text-decoration: none; }
+.enlaces a:hover, .firma a:hover, .texto a:hover { text-decoration: underline; }
+.puertas a:hover, .puertas a:focus-visible { color: var(--activa); }
 .texto { max-width: 36em; margin-top: 1em; }
 .enlaces { list-style: none; padding: 0; margin-top: 1em; line-height: 1.6; }
 
@@ -109,15 +109,18 @@ body:not(.home) .menu.letras { background: var(--fondo); }
 
 /* ---------- dirección creativa: blanco, serif ---------- */
 
-/* Los proyectos, tan grandes como quepan todos en una pantalla (--n: cuántos son). Una flecha
+/* Los proyectos, tan grandes como quepan todos en una pantalla (--n: cuántos son). Una estrella
    señala uno (.turno) y, a la derecha, salen tres fotos suyas en tres estrellas, tal cual
-   (sin mosaico), con su halo. js/site.js pasa la flecha de uno a otro; al señalar uno, ese. */
+   (sin mosaico), con su halo. js/site.js pasa la estrella de uno a otro; al señalar uno, ese. */
 .proyectos { padding: 6vh 4vw 4vh; }
 .proyectos .proyecto { display: block; width: max-content; max-width: 100%; text-decoration: none; }
 .proyecto-titulo { font-size: max(44px, min(9vw, (100svh - var(--pie) - 14vh) / var(--n))); line-height: 1; }
-/* la flecha de las listas (esta, las partes de un proyecto, el siguiente): sale de la nada */
-.proyecto-titulo::before, .partes a::before, .siguiente b::before, .puertas a:only-child::before { content: "→"; display: inline-block; width: 0; overflow: hidden; vertical-align: bottom; transition: width .45s var(--llega); }
-.turno .proyecto-titulo::before, .partes a[aria-current]::before, .partes a:hover::before, .siguiente b::before, .puertas a:only-child::before { width: 1.15em; }
+/* lo que se señala en una lista (esta, las partes de un proyecto), una estrella que sale de la
+   nada (manu, 2026-12-02: antes una flecha); lo que lleva a otro sitio (el siguiente, los
+   enlaces de fuera), la flecha */
+.proyecto-titulo::before, .partes a::before { content: ""; display: inline-block; width: 0; height: .62em; background: var(--astro); -webkit-mask: var(--forma) 0 50% / auto 100% no-repeat; mask: var(--forma) 0 50% / auto 100% no-repeat; transition: width .45s var(--llega); }
+.turno .proyecto-titulo::before, .partes a[aria-current]::before, .partes a:hover::before { width: .92em; }
+.siguiente b::before, .puertas a:only-child::before { content: "→ "; }
 /* las tres estrellas, fijas: cambian de foto pixelándose un momento (data-limpia, js/astro.js) */
 .luceros { position: fixed; z-index: 2; inset: 0 0 var(--pie) 0; pointer-events: none; filter: drop-shadow(0 0 max(.35vw, 3px) var(--astro)) drop-shadow(0 0 max(1.2vw, 9px) var(--astro)); }
 .luceros .astro { position: absolute; aspect-ratio: 522.13 / 496.575; pointer-events: auto; }
@@ -137,7 +140,7 @@ body.pieza { --alto: calc(100dvh - var(--pie)); height: 100dvh; overflow: hidden
 /* El texto, arriba a la izquierda. Si es largo (una obra), para leer: pequeño. Si son líneas
    cortas (.corto: los créditos de un proyecto), es un rótulo: grande y en la letra de la
    sección, como los nombres. En un proyecto por partes, arriba va la lista de sus partes (él y
-   ellas, con la flecha en la que se está) y los créditos bajan a la esquina de abajo. */
+   ellas, con la estrella en la que se está) y los créditos bajan a la esquina de abajo. */
 .pantalla-texto { position: relative; z-index: 2; display: flex; align-items: flex-start; gap: 1.6em 3em; }
 .pantalla-texto:has(.pieza-de) { flex-direction: column; justify-content: space-between; height: calc(var(--alto) - 8vh); }
 .pieza-de { flex: none; }
@@ -145,7 +148,7 @@ body.pieza { --alto: calc(100dvh - var(--pie)); height: 100dvh; overflow: hidden
 .pantalla-texto:has(.pieza-de) .pieza-cuerpo, .pieza-cuerpo.corto { flex: none; max-width: 100%; }
 .pantalla-texto .texto { font: inherit; max-width: none; margin-top: 0; text-wrap: pretty; }
 .pieza-cuerpo .texto + .texto { margin-top: .7em; }
-.corto .texto, .partes a, .siguiente b, .puertas, .saltos { font: 400 var(--nombre)/1.1 var(--titular); text-transform: none; }
+.corto .texto, .partes a, .siguiente b, .puertas, .marca-fecha { font: 400 var(--nombre)/1.1 var(--titular); text-transform: none; }
 .corto .texto { max-width: 21em; text-wrap: balance; }
 .corto .texto + .texto { margin-top: 0; }
 .partes, .puertas { list-style: none; padding: 0; }
@@ -192,11 +195,11 @@ body.pieza { --alto: calc(100dvh - var(--pie)); height: 100dvh; overflow: hidden
 .logo, .marca-pie { position: absolute; z-index: 2; left: calc(var(--x) + var(--w) / 2); }
 .logo { top: calc(var(--y) + var(--w) * .553); translate: -50% -50%; width: auto; max-width: calc(var(--w) * .62); max-height: calc(var(--w) * .4); pointer-events: none; }
 /* debajo de la estrella: el título (más ancho que ella, se sale por los dos lados por igual;
-   si no cabe, parte en dos líneas) y, pequeño, el año y adónde saltar: «2025  12 fotos →» */
+   si no cabe, parte en dos líneas) y el año */
 .marca-pie { top: calc(var(--y) + var(--w) * .951); translate: -50% 0; width: max-content; max-width: calc(var(--w) + 10vw); text-align: center; }
 .marca-titulo { display: block; margin-top: .12em; font: 400 clamp(44px, 6vw, 120px)/.85 var(--titular); text-transform: lowercase; pointer-events: none; }
-.saltos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1em; margin-top: .45em; text-transform: lowercase; }
-.logo ~ .marca-pie .saltos { margin-top: .9em; }
+.marca-fecha { margin-top: .2em; }
+.logo ~ .marca-pie .marca-fecha { margin-top: .9em; }
 
 /* Al llegar por una estrella (js/dibujo.js): la página nace dentro de la foto (.inundada: el
    hueco tapa la pantalla, con la foto en sus colores) y la estrella se cierra hasta su sitio
@@ -219,10 +222,10 @@ body.pieza { --alto: calc(100dvh - var(--pie)); height: 100dvh; overflow: hidden
 .fila > :nth-child(4n+3) { align-self: flex-end; height: calc(var(--alto) * .58); }
 .fila > :nth-child(4n+4) { height: calc(var(--alto) * .8); }
 .estrellas { gap: 5vw; }
-.fila .parte { width: calc(var(--alto) * .46); height: auto; text-decoration: none; font: 13px/1.2 var(--letra); text-transform: lowercase; text-align: center; }
+.fila .parte { width: calc(var(--alto) * .46); height: auto; text-decoration: none; font: 400 var(--nombre)/1 var(--titular); text-align: center; }   /* el nombre, en la letra de la sección, como en obra */
 .fila .parte:nth-child(3n+1) { width: calc(var(--alto) * .58); }
-.parte span { display: block; margin-top: .5em; }
-.parte:hover span { text-decoration: underline; }
+.parte span { display: block; margin-top: .2em; }
+.parte:hover span, .parte:focus-visible span { color: var(--activa); }
 
 /* 3. los vídeos: los suyos, grandes y con aire; los de YouTube, la pantalla entera (menos
       la franja del menú), su fotograma con el play hasta que se le da (js/site.js) */
@@ -251,24 +254,31 @@ body.pieza { --alto: calc(100dvh - var(--pie)); height: 100dvh; overflow: hidden
 
 /* ---------- about: negro ---------- */
 
-/* el texto, pequeño y en una columna; a la derecha, su foto tal cual, con el nombre y el lema
-   debajo. La estrella, aquí, es la puerta a instagram: dentro van pasando portadas de obra */
+/* el nombre y el lema, y debajo el texto, pequeño y en una columna; a la derecha, su foto tal
+   cual, entera en la pantalla */
 .sobre { display: grid; grid-template-columns: minmax(0, 27em) minmax(0, 1fr); gap: 4vw; align-items: start; min-height: calc(100svh - var(--pie)); padding: 4vh 4vw; }
 .sobre-texto { text-transform: lowercase; }
+.sobre-nombre { margin-bottom: 2.4em; text-transform: none; }
+.sobre-nombre h1 { font: 400 92px/.9 var(--titular); color: var(--activa); }   /* lo que cabe en la columna del texto */
+.sobre-lema { margin-top: .1em; font: clamp(28px, 2.6vw, 40px)/1.1 var(--guion); }
 .sobre-texto .texto { max-width: none; margin-top: 0; text-wrap: pretty; }
 .sobre-texto .texto + .texto { margin-top: .7em; }
-.sobre-puerta { display: flex; align-items: center; gap: 1.4em; }
-.sobre-puerta .astro { flex: none; width: min(12vw, 20vh); }
 .firma { margin-top: 2.8em; opacity: .6; }
-.sobre-marca { position: sticky; top: 4vh; display: grid; justify-items: end; margin: 0; text-align: right; }
-.sobre-foto { width: auto; max-width: 100%; max-height: calc(100svh - var(--pie) - 8vh - 11vw); }
-.sobre-marca h1 { margin-top: .12em; font: 400 clamp(44px, 6vw, 120px)/.9 var(--titular); color: var(--activa); }
-.sobre-lema { font: clamp(26px, 3vw, 48px)/1.2 var(--guion); }
+.sobre-foto { position: sticky; top: 4vh; justify-self: end; width: auto; max-width: 100%; max-height: calc(100svh - var(--pie) - 8vh); }
 
-/* ---------- móvil ---------- */
+/* ---------- el móvil tumbado: poca altura ---------- */
 
-@media (max-width: 700px) {
+/* obra: el cielo, con las proporciones de una pantalla grande (si no, los nombres se pisan); la
+   página baja un poco */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cielo { height: 58vw; --u: 1vw; }
+}
+
+/* ---------- móvil, y la tableta de pie: hacia abajo ---------- */
+
+@media (max-width: 700px), (orientation: portrait) and (max-width: 1100px) {
   .menu.letras { font-size: 17px; }
+  body.pieza .menu.letras, body:not(.home) .menu.letras { background: var(--fondo); }
   .menu.letras a { padding: 9px 8px; }
   /* obra: el título arriba y las estrellas en dos columnas, a distinta altura */
   .cielo { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5vw 4vw; padding: 5vw 4vw; }
@@ -276,7 +286,7 @@ body.pieza { --alto: calc(100dvh - var(--pie)); height: 100dvh; overflow: hidden
   .ficha { position: static; width: auto; }
   .ficha:nth-of-type(even) { margin-top: 12vw; }
 
-  /* dirección creativa: los nombres arriba y, debajo, dos estrellas del que señala la flecha */
+  /* dirección creativa: los nombres arriba y, debajo, dos estrellas del señalado */
   .proyecto-titulo { font-size: min(12vw, 6.2svh); }
   .luceros { inset: 50svh 0 var(--pie) 0; }
   .luceros .astro:nth-child(1) { left: 4vw; right: auto; top: 0; width: min(54vw, 30svh); }
@@ -288,11 +298,12 @@ body.pieza { --alto: calc(100dvh - var(--pie)); height: 100dvh; overflow: hidden
   .tira { display: block; height: auto; overflow: visible; overflow-x: clip; }
   .pantalla { min-width: 0; width: auto; height: auto; min-height: var(--alto); padding-bottom: 4vh; }
   .pantalla-texto, .inicio .pantalla-texto { max-width: none; max-height: none; overflow: visible; }
-  body { --nombre: 7.2vw; }
-  .obra { --nombre: 9.5vw; }
+  body { --nombre: min(7.2vw, 44px); }
+  .obra { --nombre: min(9.5vw, 60px); }
   .tira .pantalla-texto, .pantalla-texto:has(.pieza-de) { flex-direction: column; height: auto; }
   .pieza-cuerpo { flex-basis: auto; }
-  .ficha-titulo { font-size: 7.4vw; }
+  .pieza-cuerpo:not(.corto), .sobre-texto { max-width: 36em; }   /* en la tableta, líneas que se lean */
+  .ficha-titulo { font-size: min(7.4vw, 52px); }
   /* el inicio: la primera pantalla es la portada (la estrella en medio y el título); debajo,
      el texto */
   .inicio, .inicio:has(.marca-titulo) { padding-top: calc(100svh + 4vh); --w: 88vw; --x: 6vw; --y: calc((100svh - var(--pie) - 100vw) / 2); }
@@ -304,6 +315,7 @@ body.pieza { --alto: calc(100dvh - var(--pie)); height: 100dvh; overflow: hidden
   .fila { flex-direction: column; align-items: stretch; gap: 12vh; padding: 12vh 4vw; }
   .fila > *, .fila > :nth-child(n) { align-self: auto; width: 100%; height: auto; }
   .estrellas { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw 4vw; }
+  .fila .parte:nth-child(n) { width: auto; }
   .videos { display: flex; flex-direction: column; gap: 12vh; padding: 12vh 0; }
   .videos video { width: 100%; height: auto; margin: 0; }
   .yt, .videos iframe { align-self: stretch; width: 100%; height: auto; aspect-ratio: 16 / 9; }
@@ -312,10 +324,9 @@ body.pieza { --alto: calc(100dvh - var(--pie)); height: 100dvh; overflow: hidden
   .tatuajes { columns: 2; column-gap: 2vw; }
   .tatuajes a { margin-bottom: 2vw; }
 
-  /* about: la foto y el nombre, y debajo el texto */
+  /* about: la foto, y debajo el nombre y el texto */
   .sobre { grid-template-columns: 1fr; gap: 8vw; padding: 4vw 4vw 8vh; }
-  .sobre-marca { position: static; order: -1; }
-  .sobre-foto { width: 100%; max-height: none; }
-  .sobre-marca h1 { font-size: 15vw; }
-  .sobre-puerta .astro { width: 34vw; }
+  .sobre-foto { position: static; order: -1; width: 100%; max-height: none; }
+  .sobre-nombre h1 { font-size: 22vw; }
+  .sobre-lema { font-size: 9vw; }
 }

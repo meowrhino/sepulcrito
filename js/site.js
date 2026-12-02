@@ -3,9 +3,9 @@
    - en la tira de un proyecto, la rueda del ratón mueve de lado;
    - un vídeo de YouTube es su fotograma hasta que se le da: entonces se pone el reproductor
      (youtube-nocookie, de oriol-colomer). Con cmd/ctrl/shift el enlace abre aparte;
-   - en dirección creativa, la flecha va pasando de proyecto en proyecto y las estrellas
+   - en dirección creativa, la estrella va pasando de proyecto en proyecto y las estrellas
      cambian de fotos;
-   - en un proyecto, «12 fotos →» lleva hasta ellas; en tattoo, una foto se ve en grande;
+   - en tattoo, una foto se ve en grande;
    - sin ratón, la estrella que pasa por el medio de la pantalla se destapa. */
 
 const videos = document.querySelectorAll('video');
@@ -40,7 +40,7 @@ for (const a of document.querySelectorAll('a.yt[data-yt]')) {
   });
 }
 
-// dirección creativa: la flecha va pasando de un proyecto a otro; al señalar uno, se queda en
+// dirección creativa: la estrella va pasando de un proyecto a otro; al señalar uno, se queda en
 // él. Las tres estrellas de al lado (que llevan al mismo sitio) cambian a sus fotos, una
 // detrás de otra
 const proyectos = document.querySelector('.proyectos');
@@ -62,14 +62,6 @@ if (proyectos && luceros) {
   }, 2800);
   // las fotos de todos, ya en la caché para cuando les toque
   addEventListener('load', () => { for (const a of proyectos.children) for (const f of a.dataset.fotos.split(' ')) new Image().src = f; });
-}
-
-// en la tira de un proyecto, «12 fotos →» lleva hasta ellas, despacio
-for (const a of document.querySelectorAll('.saltos a')) {
-  a.addEventListener('click', (e) => {
-    e.preventDefault();
-    document.querySelector(a.hash)?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'start' });
-  });
 }
 
 // tattoo: una foto, en grande y sin salir de la página (sin esto, el enlace abre la foto)

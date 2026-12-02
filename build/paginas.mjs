@@ -15,7 +15,7 @@
      ''                                   la home (su plantilla, build/home.mjs; su CSS, css/home.css)
      obra/                                las obras, cada una en su estrella, en una pantalla
      obra/<slug>/                         una obra, como un proyecto (abajo)
-     direccion-creativa/                  los proyectos, en lista; una flecha va pasando de uno a
+     direccion-creativa/                  los proyectos, en lista; una estrella va pasando de uno a
                                           otro y, al lado, tres estrellas con sus fotos
      direccion-creativa/<slug>/           un proyecto, de lado (en el móvil, hacia abajo) y en
                                           cuatro partes: el inicio (la estrella con el logo y el
@@ -24,7 +24,7 @@
      direccion-creativa/<slug>/<parte>/   una parte de un proyecto (Tattoox → Riverland), igual
      tattoo/                              el título, las citas corriendo y las fotos de tattoo/,
                                           en columnas, que ya asoman
-     about/                               el texto, su foto con el nombre y la estrella que lleva a instagram
+     about/                               el nombre y el lema encima del texto, y su foto
 
    Y la 404. Cada sección tiene su aspecto: sus colores y letras, en data/config.json (que
    aquí se vuelve un <style>); lo demás, en css/style.css, por la clase del <body>. */
@@ -245,9 +245,9 @@ ${c ? '' : `  <h1>${esc(site.lists.obra.name)}</h1>\n`}${obra.slice(c * 7, c * 7
   const dcIndex = () => pagina({
     path: 'direccion-creativa/', title: dcName, seccion: 'dc', image: dc[0]?.cover,
     description: `${dcName} de ${site.title}: ${dc.map((p) => p.title).join(', ')}.`,
-    /* --n: cuántos son, para que quepan en una pantalla. .turno: el que señala la flecha. Al
+    /* --n: cuántos son, para que quepan en una pantalla. .turno: el que señala la estrella. Al
        lado, tres estrellas fijas (.luceros, que también es un enlace al que toca) con sus tres
-       fotos (data-fotos): js/site.js pasa la flecha de uno a otro (al señalar uno, ese) y las
+       fotos (data-fotos): js/site.js pasa la estrella de uno a otro (al señalar uno, ese) y las
        estrellas cambian de foto pixelándose un momento */
     body: () => E?.dc ? E.dc(ctx) : `<h1 class="oculto">${esc(dcName)}</h1>
 <main class="proyectos" style="--n:${dc.length}">
@@ -290,18 +290,10 @@ ${tres(dc[0]).map((m) => `  <div class="astro" data-limpia data-src="${src(mini(
     const webms = yo.images.filter((m) => m.video);
     const yts = (yo.links || []).filter(youtube);
     const sig = sigDe(p, g);
-    /* debajo de la estrella: el año y adónde se puede saltar (la tira va de lado y no se ve
-       que sigue): «2025 · 12 fotos → · 2 vídeos →»; en un proyecto por partes, «10 partes →» */
-    const cuantos = (n, uno) => `${n} ${uno}${n > 1 ? 's' : ''}`;
+    /* debajo de la estrella, el año (manu, 2026-12-02: sin «12 fotos →» ni «2 vídeos →») */
     const nv = webms.length + yts.length;
     const partes = !g && p.groups.length;
-    const pie = [
-      yo.year && `<span>${yo.year}</span>`,
-      partes && `<a href="#partes">${cuantos(partes, 'parte')} →</a>`,
-      fotos.length && `<a href="#fotos">${cuantos(fotos.length, 'foto')} →</a>`,
-      nv && `<a href="#videos">${cuantos(nv, 'vídeo')} →</a>`,
-    ].filter(Boolean);
-    /* un proyecto por partes: él y sus partes, en la letra de su sección y con la flecha en la
+    /* un proyecto por partes: él y sus partes, en la letra de su sección y con la estrella en la
        que se está, como la lista de dirección creativa */
     const lista = p.groups.length ? `<nav class="pieza-de" aria-label="${esc(p.title)}">
       <ul class="partes">
@@ -320,7 +312,7 @@ ${p.groups.map((x) => `        <li><a href="${link(`${p.path}${x.slug}/`)}"${x =
 ${parrafos(yo.text)}
     </div>
   </div>
-  ${marca(p, yo.cover, pie.length ? `<p class="saltos">${pie.join(' ')}</p>` : '')}
+  ${marca(p, yo.cover, yo.year ? `<p class="marca-fecha">${yo.year}</p>` : '')}
 </section>
 ${partes ? `<section class="pantalla fila estrellas" id="partes">
 ${p.groups.map((x) => `  <a class="parte" href="${link(`${p.path}${x.slug}/`)}">
@@ -370,23 +362,18 @@ ${tattoo.map((m, i) => `  <a href="${src(m.src)}">${miniatura(m, `tattoo ${i + 1
   const aboutPagina = () => pagina({
     path: 'about/', title: 'about', seccion: 'about', image: aboutPhoto,
     description: about.text?.[0]?.slice(0, 160) || site.description,
-    /* el texto en una columna; a la derecha, su foto tal cual, con el nombre y el lema; y la
-       estrella, que aquí es la puerta a instagram: dentro van pasando las portadas de obra */
+    /* el nombre y el lema, y debajo el texto en una columna; a la derecha, su foto tal cual
+       (manu, 2026-12-02: el nombre encima del texto, no bajo la foto; sin la puerta a instagram) */
     body: () => E?.about ? E.about(ctx) : `<main class="sobre">
   <div class="sobre-texto">
-${parrafos(about.text)}
-${instagram ? `    <a class="siguiente sobre-puerta" href="${esc(instagram)}" target="_blank" rel="noopener">
-      ${mosaico(obra.slice(0, 6).map((p) => src(mini(p.cover))), 12)}
-      <span>instagram <b>@${esc(site.instagram)}</b></span>
-    </a>\n` : ''}${site.email ? `    <a class="siguiente" href="mailto:${esc(site.email)}">email <b>${esc(site.email)}</b></a>\n` : ''}    <p class="firma">web: <a href="https://meowrhino.studio" target="_blank" rel="noopener">meowrhino.studio</a></p>
-  </div>
-  <figure class="sobre-marca">
-    <img class="sobre-foto" src="${src(aboutPhoto.src)}" width="${aboutPhoto.w}" height="${aboutPhoto.h}" alt="${esc(site.title)}">
-    <figcaption>
+    <hgroup class="sobre-nombre">
       <h1>${esc(site.title)}</h1>
       <p class="sobre-lema">${esc(site.lema)}</p>
-    </figcaption>
-  </figure>
+    </hgroup>
+${parrafos(about.text)}
+${site.email ? `    <a class="siguiente" href="mailto:${esc(site.email)}">email <b>${esc(site.email)}</b></a>\n` : ''}    <p class="firma">web: <a href="https://meowrhino.studio" target="_blank" rel="noopener">meowrhino.studio</a></p>
+  </div>
+  <img class="sobre-foto" src="${src(aboutPhoto.src)}" width="${aboutPhoto.w}" height="${aboutPhoto.h}" alt="${esc(site.title)}">
 </main>`,
   });
 

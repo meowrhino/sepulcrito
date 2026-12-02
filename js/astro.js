@@ -22,7 +22,8 @@ const PATH = 'M261.065 0L322.694 189.675H522.13L360.783 306.9L422.412 496.575L26
 const MASK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 522.13 496.575'><path d='${PATH}'/></svg>`)}")`;
 const LIMPIA = 400;   // bloques a partir de los que ya es la foto
 
-const cargar = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+/* la foto, ya descodificada: Safari, si se pinta solo cargada, a veces no pinta nada */
+const cargar = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i, () => null); };
 
 for (const el of document.querySelectorAll('.astro')) {
   const lienzo = document.createElement('canvas');

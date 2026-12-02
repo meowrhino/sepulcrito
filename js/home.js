@@ -37,7 +37,7 @@ async function empezar() {
   // bloque: tamaño del píxel, en px de la foto; empieza en 40 de ancho
   let bloque = foto.naturalWidth / 40;
   // ancho: el de la estrella, en px de pantalla; a0, el de la bienvenida
-  const base = () => (innerWidth <= 700 ? innerWidth * 0.62 : Math.min(innerWidth * 0.28, innerHeight * 0.46));
+  const base = () => (matchMedia('(max-width: 700px), (orientation: portrait) and (max-width: 1100px)').matches ? innerWidth * 0.62 : Math.min(innerWidth * 0.28, innerHeight * 0.46));
   let ancho = base();
   let a0 = ancho;
   const mezcla = (p, q, t) => p + (q - p) * t;

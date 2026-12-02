@@ -215,8 +215,8 @@ número. No hay JSON: solo las fotos.
 - La foto, `about/1.webp`. Para cambiarla, pásala por imgToWeb y sustitúyela
   con el mismo nombre. Sale entera, tal cual.
 - El Instagram y el email, en `data/site.json`: `"instagram"` (solo el usuario,
-  sin la @: `"sepulcrito"`) y `"email"`. Salen en el about, y el Instagram
-  también en tattoo, para pedir cita.
+  sin la @: `"sepulcrito"`) y `"email"`. El Instagram sale en tattoo, para
+  pedir cita; el email, en el about.
 
 ### Los colores y las letras
 
