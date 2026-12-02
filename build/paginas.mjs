@@ -48,6 +48,10 @@ const LETRAS = {
   Helvetica: '"Helvetica Neue", Helvetica, Arial, sans-serif',
 };
 
+/* En el menú, cada palabra va en la letra de los títulos de su sección: cuánto hay que
+   agrandar cada una para que se vean igual de altas (Italianno es muy menuda). */
+const TALLA = { Anton: 1, Italianno: 1.85, Pinyon: 1.4, 'Instrument Serif': 1.12, 'Irish Grover': 1.05, Times: 1.1, Georgia: 1, Helvetica: 1 };
+
 export const OG_W = 1200;
 export const OG_H = 630;
 
@@ -132,6 +136,9 @@ export function sitio({ site, config, about, projects, tattoo, aboutPhoto, versi
      <body>). Los colores y las letras ya vienen comprobados por schema/config.json. */
   const variables = Object.entries(config.sections).map(([s, c]) => `.${CLASE[s]} { --fondo: ${c.background}; --tinta: ${c.color}; --menu: ${c.color}; --activa: ${c.highlight}; --astro: ${c.star}; --titular: ${LETRAS[c.title_font]}; --letra: ${LETRAS[c.text_font]}; }`).join('\n');
 
+  /* la letra de una palabra del menú: la de los títulos de su sección, a su talla */
+  const letra = (m) => { const f = config.sections[m.href.split('/')[0]]?.title_font; return f ? ` style="font-family:${esc(LETRAS[f])};font-size:${TALLA[f]}em"` : ''; };
+
   /* R: de la página que se pinta a la raíz ('../../' en obra/x/). */
   let R = '';
   const link = (path) => (preview ? `?p=/${prefijo}${path}` : R + prefijo + path);
@@ -180,8 +187,8 @@ ${E && path !== '' ? `<link rel="stylesheet" href="${src(`estilos/${E.nombre}/es
 ` : ''}</head>
 <body class="${seccion}${E && path !== '' ? ` estilo-${E.nombre}` : ''}">
 ${body()}
-${E?.menu && path !== '' ? E.menu(ctx, { path, actual, volver }) : `<nav class="menu">
-${path ? `  <a class="menu-casa" href="${link('')}" aria-label="home">${estrella('')}</a>\n` : ''}${site.menu.map((m) => `  <a href="${link(m.href)}"${m.href.split('/')[0] === actual ? ' aria-current="page"' : ''}>${esc(m.text)}</a>`).join('\n')}
+${E?.menu && path !== '' ? E.menu(ctx, { path, actual, volver }) : `<nav class="menu letras">
+${path ? `  <a class="menu-casa" href="${link('')}" aria-label="home">${estrella('')}</a>\n` : ''}${site.menu.map((m) => `  <a href="${link(m.href)}"${letra(m)}${m.href.split('/')[0] === actual ? ' aria-current="page"' : ''}>${esc(m.text)}</a>`).join('\n')}
 </nav>`}
 </body>
 </html>
@@ -238,10 +245,11 @@ ${tres(dc[0]).map((m) => `  <div class="astro" data-limpia data-src="${src(mini(
 
   /* El principio (y el final) de un proyecto es su portada: de fondo, la foto teñida del color
      de la sección; la estrella es un hueco en el tinte, con la foto en sus colores y en
-     mosaico (al pasar, se deshace). Encima, su logo; si no tiene, debajo, su título. */
-  const marca = (p, foto) => `<img class="inicio-fondo" src="${src(foto.src)}" alt="">
+     mosaico (al pasar, se deshace). Encima, su logo; si no tiene, debajo, su título. Y
+     debajo, `pie`: como en la lista de su sección, la estrella lleva su nombre y su año. */
+  const marca = (p, foto, pie = '') => `<img class="inicio-fondo" src="${src(foto.src)}" alt="">
   <div class="marca"><div class="marca-hueco">${hueco(src(foto.src), src(astro(foto)))}</div></div>
-  ${p.logo ? `<img class="logo" src="${src(p.logo.src)}" width="${p.logo.w}" height="${p.logo.h}" alt="${esc(p.title)}">` : `<span class="marca-titulo">${esc(p.title)}</span>`}`;
+  ${p.logo ? `<img class="logo" src="${src(p.logo.src)}" width="${p.logo.w}" height="${p.logo.h}" alt="${esc(p.title)}">\n  ` : ''}<div class="marca-pie">${p.logo ? '' : `<span class="marca-titulo">${esc(p.title)}</span>`}${pie}</div>`;
 
   /** Un vídeo de YouTube: su fotograma con el play, que es un enlace. El reproductor
       (youtube-nocookie) lo pone js/site.js al darle: abrir la página no le pide nada a
@@ -253,7 +261,9 @@ ${tres(dc[0]).map((m) => `  <div class="astro" data-limpia data-src="${src(mini(
   }
 
   /** Un proyecto o una obra (o una parte, `g`), de lado y por pantallas, en cuatro partes:
-      1. el inicio: el fondo de su sección, la estrella con el logo y el texto;
+      1. el inicio: el fondo de su sección, el texto (pequeño, arriba a la izquierda; en un
+         proyecto por partes, delante, la lista de sus partes en la letra de la sección) y la
+         estrella con el logo o el título y, debajo, el año y adónde saltar («12 fotos →»);
       2. las fotos (en Tattoox, antes, sus partes);
       3. los vídeos: los suyos (.webm) y los de YouTube, si hay;
       4. el final: como el inicio, con el segundo texto (text2; si no hay, el mismo),
@@ -264,34 +274,38 @@ ${tres(dc[0]).map((m) => `  <div class="astro" data-limpia data-src="${src(mini(
     const fotos = yo.images.filter((m) => !m.video);
     const webms = yo.images.filter((m) => m.video);
     const yts = (yo.links || []).filter(youtube);
-    const nombre = `${esc(yo.title)}${yo.year ? ` <span>${yo.year}</span>` : ''}`;
     const sig = sigDe(p, g);
-    /* adónde se puede saltar (la tira va de lado y no se ve que sigue): «12 fotos →» */
+    /* debajo de la estrella: el año y adónde se puede saltar (la tira va de lado y no se ve
+       que sigue): «2025 · 12 fotos → · 2 vídeos →»; en un proyecto por partes, «10 partes →» */
     const cuantos = (n, uno) => `${n} ${uno}${n > 1 ? 's' : ''}`;
     const nv = webms.length + yts.length;
-    const saltos = fotos.length || nv ? `
-      <ul class="saltos">
-${[fotos.length && `<a href="#fotos">${cuantos(fotos.length, 'foto')} →</a>`, nv && `<a href="#videos">${cuantos(nv, 'vídeo')} →</a>`].filter(Boolean).map((a) => `        <li>${a}</li>`).join('\n')}
-      </ul>` : '';
-    /* el texto, en dos columnas: a la izquierda, de qué es (el título y el año; en un proyecto
-       por partes, el proyecto y sus partes, con una flecha en la que se está); a la derecha, el texto */
-    const de = p.groups.length ? `${g ? `<a class="pieza-titulo" href="${link(p.path)}">${esc(p.title)}</a>` : `<h1 class="pieza-titulo">${esc(p.title)}</h1>`}
+    const partes = !g && p.groups.length;
+    const pie = [
+      yo.year && `<span>${yo.year}</span>`,
+      partes && `<a href="#partes">${cuantos(partes, 'parte')} →</a>`,
+      fotos.length && `<a href="#fotos">${cuantos(fotos.length, 'foto')} →</a>`,
+      nv && `<a href="#videos">${cuantos(nv, 'vídeo')} →</a>`,
+    ].filter(Boolean);
+    /* un proyecto por partes: él y sus partes, en la letra de su sección y con la flecha en la
+       que se está, como la lista de dirección creativa */
+    const lista = p.groups.length ? `<nav class="pieza-de" aria-label="${esc(p.title)}">
       <ul class="partes">
+        <li><a href="${link(p.path)}"${g ? '' : ' aria-current="page"'}>${esc(p.title)}</a></li>
 ${p.groups.map((x) => `        <li><a href="${link(`${p.path}${x.slug}/`)}"${x === g ? ' aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('\n')}
-      </ul>` : '';
+      </ul>
+    </nav>
+    ` : '';
     return `<main class="tira">
 <section class="pantalla inicio">
+  <h1 class="oculto">${esc(titulo)}</h1>
   <div class="pantalla-texto">
-    <div class="pieza-de">
-      ${de || `<h1 class="pieza-titulo">${nombre}</h1>`}${saltos}
-    </div>
-    <div class="pieza-cuerpo">
-${g ? `<h1 class="pieza-titulo">${nombre}</h1>\n` : ''}${parrafos(yo.text)}
+    ${lista}<div class="pieza-cuerpo">
+${parrafos(yo.text)}
     </div>
   </div>
-  ${marca(p, yo.cover)}
+  ${marca(p, yo.cover, pie.length ? `<p class="saltos">${pie.join(' ')}</p>` : '')}
 </section>
-${!g && p.groups.length ? `<section class="pantalla fila estrellas">
+${partes ? `<section class="pantalla fila estrellas" id="partes">
 ${p.groups.map((x) => `  <a class="parte" href="${link(`${p.path}${x.slug}/`)}">
     ${mosaico([src(mini(x.cover))], 16)}
     <span>${esc(x.title)}</span>
@@ -305,13 +319,10 @@ ${[...webms.map((m, i) => pieza(m, `${titulo}, vídeo ${i + 1}`)), ...yts.map((l
 </section>` : ''}
 <section class="pantalla inicio final">
   <div class="pantalla-texto">
-    <div class="pieza-de">
-      <p class="pieza-titulo">${nombre}</p>
-    </div>
     <div class="pieza-cuerpo">
 ${parrafos(yo.text2?.length ? yo.text2 : yo.text)}
 ${enlaces((yo.links || []).filter((l) => !youtube(l)))}
-      <a class="siguiente" href="${link(sig.href)}">siguiente: ${esc(sig.title)} →</a>
+      <a class="siguiente" href="${link(sig.href)}">siguiente <b>${esc(sig.title)}</b></a>
     </div>
   </div>
   ${marca(p, yo.cover)}

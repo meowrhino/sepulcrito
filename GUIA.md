@@ -223,7 +223,7 @@ En `data/config.json`, uno por sección (`obra`, `direccion-creativa`,
 | `color` | la letra y el menú | `"#000000"` |
 | `highlight` | lo activo: la sección del menú en la que estás y lo que pasas con el ratón | `"#ffffff"` |
 | `star` | el brillo de las estrellas de la sección | `"#ff69b4"` |
-| `title_font` | la letra de los títulos grandes | `"Italianno"` |
+| `title_font` | la letra de los títulos grandes, de los nombres de sus obras o proyectos y de su palabra en el menú | `"Italianno"` |
 | `text_font` | la letra de los textos y del menú | `"Helvetica"` |
 
 Los colores van en hexadecimal (`"#"` y seis cifras o letras). Las letras que
