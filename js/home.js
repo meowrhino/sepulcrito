@@ -117,3 +117,21 @@ function anima(ms, paso) {
     requestAnimationFrame(f);
   });
 }
+
+/* Las estrellas de la landing son las puertas de las secciones: al pasar por una, se enciende
+   su palabra del menú; al pasar por la palabra, se destapa su estrella. (Entrar, js/dibujo.js.) */
+for (const a of document.querySelectorAll('a.hueco')) {
+  const palabra = [...document.querySelectorAll('.menu a')].find((m) => m.href === a.href);
+  const astro = a.querySelector('.astro');
+  if (!palabra) continue;
+  for (const t of ['pointerenter', 'focus']) {
+    a.addEventListener(t, () => palabra.classList.add('on'));
+    palabra.addEventListener(t, () => astro.astro?.ir(Infinity, 700));
+  }
+  for (const t of ['pointerleave', 'blur']) {
+    a.addEventListener(t, () => palabra.classList.remove('on'));
+    palabra.addEventListener(t, () => astro.astro?.ir(astro.astro.base(), 500));
+  }
+  a.addEventListener('focus', () => astro.astro?.ir(Infinity, 700));
+  a.addEventListener('blur', () => astro.astro?.ir(astro.astro.base(), 500));
+}

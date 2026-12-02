@@ -23,8 +23,9 @@ La vista previa, sin build: `index.html` con Live Server (Go Live) → `index.ht
 | `build/proyectos.mjs` | lee y valida los proyectos (de almarbra) |
 | `build/build.mjs` | escribe `dist/`: miniaturas, og 1200×630 y la portada pixelada de cada estrella con sharp en `.cache/`, los fotogramas de YouTube, 404, sitemap |
 | `js/transicion.js`, `css/transicion.css` | la transición de la casa, tal cual de almarbra |
-| `js/dibujo.js` | su dibujo: al entrar por un enlace con estrella, la estrella crece hasta tapar la pantalla; lo demás, un fundido |
-| `js/site.js` | los vídeos se ponen al verse; la rueda mueve de lado la tira de un proyecto; un vídeo de YouTube se pone al darle |
+| `js/astro.js` | la estrella: la foto en mosaico, que se deshace al pasar. Todas las estrellas de la web son esta (también las que son un hueco en una capa de toda la pantalla: la home, el inicio de un proyecto) |
+| `js/dibujo.js` | su dibujo: se entra por las estrellas. La de una lista crece hasta tapar la pantalla con su foto, y la página nueva nace dentro de la foto y su estrella se cierra hasta su sitio; la de la home se abre hasta la foto entera y funde al color de la sección; lo demás, un fundido |
+| `js/site.js` | los vídeos se ponen al verse; la rueda mueve de lado la tira de un proyecto y «12 fotos →» lleva hasta ellas; un vídeo de YouTube se pone al darle; en dirección creativa, la flecha y las fotos de las estrellas; en tattoo, la foto en grande; sin ratón, la estrella que pasa por el medio se destapa |
 | `.github/workflows/deploy.yml` | cada push a main publica `dist/` en Pages (sin indexar); si el build falla, un issue (`CLAUDE.md`) |
 | `wrangler.jsonc` | para la copia de la clienta en Workers Builds |
 
@@ -32,21 +33,23 @@ Cada sección con su aspecto (sus colores y letras en `data/config.json`; lo dem
 [Figma](https://www.figma.com/design/UzpXb67tEoMRwDicfpqLYy/sepulcrito), que es la idea de partida,
 y de los mockups de la landing:
 
-- **home**: intro y landing rosa con la foto de L0rna; el menú abajo; «Sepulcrito» lleva al about.
+- **home**: intro y landing rosa con la foto de L0rna; el menú abajo; «Sepulcrito» lleva al about. Las tres estrellas son las puertas de obra, dirección creativa y tattoo (las tres primeras del menú con sección): al pasar por una se enciende su palabra del menú, y al revés.
 - **obra**: rosa `#ff69b4`, Italianno. Cada obra, una estrella con su portada en mosaico (`js/astro.js`; al pasar se despixela): las 7 en una pantalla, cada una en su sitio (a partir de la octava, otra pantalla debajo); en el móvil, en dos columnas.
-- **dirección creativa**: blanco, Instrument Serif. Los nombres, tan grandes como quepan todos en una pantalla; una flecha va pasando de uno a otro (o se queda en el que se señala) y, al lado, tres fotos suyas en tres estrellas, sin mosaico; en el móvil, las estrellas debajo.
+- **dirección creativa**: blanco, Instrument Serif. Los nombres, tan grandes como quepan todos en una pantalla; una flecha va pasando de uno a otro (o se queda en el que se señala) y, al lado, tres estrellas fijas con tres fotos suyas, sin mosaico: al cambiar de proyecto se pixelan un momento y cambian de foto; en el móvil, las estrellas debajo.
 - **una obra o un proyecto** (manu, 2026-11-19): del color de su sección, de lado (en el
   móvil, hacia abajo) y en **cuatro partes**, sin nada entre ellas: 1. el inicio (de fondo, la portada teñida del color de la sección,
   la estrella grande a la derecha, con el logo encima o el título debajo, y `text` a la izquierda);
   2. las fotos con aire; 3. los vídeos (los `.webm` y los de YouTube a pantalla entera; si no
   hay, no sale); 4. el final, como el inicio, con `text2` (o `text` otra vez), los enlaces y
-  el siguiente. El texto, en la letra de la sección (Helvetica), pequeña y en minúscula, en dos columnas: de qué es (el título y el año; en un proyecto por partes, sus partes, que en la segunda pantalla son estrellas) y el texto. La estrella es un hueco en ese tinte, con la portada en sus colores y en mosaico, y su halo (`star` en `config.json`); al pasar se ve tal cual.
-- **tattoo**: rojo, Irish Grover. El título, las citas corriendo (como el lema de la home; llevan a instagram) y, debajo, las fotos en columnas, que ya asoman.
-- **about**: negro, con la firma.
+  el siguiente. El texto, en la letra de la sección (Helvetica), pequeña y en minúscula, en dos columnas: de qué es (el título y el año, y «12 fotos →», «2 vídeos →», que llevan hasta ellos; en un proyecto por partes, sus partes, que en la segunda pantalla son estrellas) y el texto. En el móvil, la primera pantalla es la portada (la foto teñida, la estrella y el título) y el texto va debajo, sobre el fondo liso. La estrella es un hueco en ese tinte, con la portada en sus colores y en mosaico, y su halo (`star` en `config.json`); al pasar, el mosaico se deshace.
+- **tattoo**: rojo, Irish Grover. El título, las citas corriendo (como el lema de la home; llevan a instagram) y, debajo, las fotos en columnas, que ya asoman; al darle a una, se ve en grande sin salir de la página.
+- **about**: negro, como un proyecto: el contacto y el texto, pequeños, a la izquierda, y su foto en una estrella con el nombre y el lema; la firma.
 
-El menú es texto suelto, siempre abajo y en el centro, sin franja (fuera de la home, cada palabra sobre su trozo de fondo, para leerse sobre las fotos que pasan por debajo); la estrella lleva a la home. En la home, las estrellas se destapan al pasar. Fuentes: Anton, Pinyon Script,
-Italianno, Instrument Serif e Irish Grover, woff2 propias (OFL / Apache).
+El menú es texto suelto y pequeño, siempre abajo y en el centro, sin franja (fuera de la home, sobre su trozo de fondo, para leerse sobre lo que pasa por debajo); la estrella lleva a la home.
+
+Las letras (manu pidió repasarlas, 2026-12-02): **una sola para leer**, Helvetica a 13 px y en minúscula (los textos, el menú, los pies; `text_font` en `data/config.json`), y las demás son rótulos: Anton, el nombre; Pinyon Script, el lema y las citas; y el título de cada sección (Italianno, Instrument Serif, Irish Grover). woff2 propias (OFL / Apache).
+
+Lo que se mueve es siempre lo mismo, **la estrella y su mosaico**: se destapa al pasar (o, sin ratón, al pasar por el medio de la pantalla), se pixela para cambiar de foto y se entra por ella.
 
 Los textos de la clienta (2026-11-19) están en los JSON; las dudas, a confirmar con ella.
-Pendiente: el efecto de la estrella en la home
-(entrar en la estrella y despixelar; estrellas como huecos sin filtro) y el traspaso (`TRASPASO.md`).
+Pendiente: el traspaso (`TRASPASO.md`).

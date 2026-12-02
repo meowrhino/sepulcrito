@@ -11,7 +11,7 @@
 .landing { position: fixed; inset: 0; overflow: hidden; background: #f6c6f3; }
 
 /* la foto y su versión pixelada (la hace el build), una encima de otra al píxel */
-.landing .foto, .huecos img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 30%; }
+.landing .foto { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 30%; }
 
 /* la foto, en rosa: gris + multiplicar por rosa + un velo claro */
 .landing .foto { filter: grayscale(1) contrast(1.05) brightness(1.25); }
@@ -19,9 +19,11 @@
 .landing::before { background: #ff6cf2; mix-blend-mode: multiply; }
 .landing::after { background: #7a0a8a; mix-blend-mode: screen; opacity: .4; }
 
-/* las estrellas, huecos en el rosa: la foto pixelada y en sus colores, con el halo. Cada
-   una es una capa de toda la pantalla recortada con su estrella (clip-path, que también
-   recorta dónde se toca: --x, --y, su esquina; --w, su ancho); al pasar, la foto tal cual */
+/* las estrellas, huecos en el rosa: la foto pixelada y en sus colores, con el halo; al pasar,
+   el mosaico se deshace (js/astro.js, como todas). Cada una es una capa de toda la pantalla
+   recortada con su estrella (clip-path, que también recorta dónde se toca: --x, --y, su
+   esquina; --w, su ancho). Son las puertas: cada una lleva a una sección (obra, dirección
+   creativa y tattoo), y al entrar crece hasta tapar la pantalla (.entra, js/dibujo.js). */
 /* el halo, más claro que el rosa de la foto para que se vea */
 .huecos { position: absolute; inset: 0; z-index: 2; filter: drop-shadow(0 0 max(.4vw, 3px) #ffd6fc) drop-shadow(0 0 max(1.3vw, 10px) #ffd6fc); pointer-events: none; }
 .hueco {
@@ -33,18 +35,21 @@
     calc(var(--x) + var(--w) * .191) calc(var(--y) + var(--w) * .9511), calc(var(--x) + var(--w) * .309) calc(var(--y) + var(--w) * .5878),
     var(--x) calc(var(--y) + var(--w) * .3633), calc(var(--x) + var(--w) * .382) calc(var(--y) + var(--w) * .3633));
 }
-.hueco:nth-child(1) { --w: 19vw; --x: 35vw; --y: 19vh; }
-.hueco:nth-child(2) { --w: 33vw; --x: 4vw; --y: 43vh; }
-.hueco:nth-child(3) { --w: 35vw; --x: 63vw; --y: 21vh; }
-.hueco img:first-child { image-rendering: pixelated; }
-.hueco .clara { opacity: 0; transition: opacity .5s; }
-.hueco:hover .clara { opacity: 1; }
+.hueco:nth-child(1) { --w: 33vw; --x: 4vw; --y: 43vh; }
+.hueco:nth-child(2) { --w: 35vw; --x: 63vw; --y: 21vh; }
+.hueco:nth-child(3) { --w: 19vw; --x: 35vw; --y: 19vh; }
+/* la foto, encajada como la de la landing; 80 bloques a lo ancho de la pantalla */
+.hueco .astro { --fy: .3; --bloques: 80; }
+.huecos .hueco.entra { z-index: 1; --w: 470vmax; --x: calc(50vw - var(--w) / 2); --y: calc(50vh - var(--w) * .5257); transition: clip-path .9s cubic-bezier(.7, 0, .84, 0); }
+.entrando-puerta .huecos { z-index: 4; }
 
 .landing h1 {
   position: absolute; z-index: 3; left: 0; right: 0; top: 67vh; text-align: center;
-  font-weight: 400; font-size: clamp(36px, 5.2vw, 80px); line-height: 1;
+  font: 400 clamp(36px, 5.2vw, 80px)/1 Anton, Impact, sans-serif;
 }
-.landing h1 a { text-decoration: none; }
+/* el nombre y el lema no tapan las estrellas de debajo: solo se toca la palabra */
+.landing h1, .lema { pointer-events: none; }
+.landing h1 a { text-decoration: none; pointer-events: auto; }
 
 .lema {
   position: absolute; z-index: 3; left: 0; bottom: calc(var(--pie) + 2vh);
@@ -71,7 +76,7 @@
 .entrando .intro-nombre, .entrando .intro-lema { opacity: 0; transition-duration: .4s; }
 
 .intro-nombre, .intro-lema { position: absolute; left: 0; right: 0; text-align: center; }
-.intro-nombre { top: 9vh; font-size: clamp(32px, 3.6vw, 52px); }
+.intro-nombre { top: 9vh; font: clamp(32px, 3.6vw, 52px)/1.2 Anton, Impact, sans-serif; }
 .intro-lema { bottom: 8vh; font-family: var(--guion); font-size: clamp(30px, 3.8vw, 56px); }
 
 /* el menú, al acabar la intro */
@@ -85,9 +90,10 @@
 @keyframes verse { to { opacity: 1; } }
 
 @media (max-width: 700px) {
-  .landing .foto, .huecos img { object-position: 55% center; }
-  .hueco:nth-child(1) { --w: 34vw; --x: 30vw; --y: 14vh; }
-  .hueco:nth-child(2) { --w: 52vw; --x: -6vw; --y: 52vh; }
-  .hueco:nth-child(3) { --w: 56vw; --x: 50vw; --y: 28vh; }
+  .landing .foto { object-position: 55% center; }
+  .hueco .astro { --fx: .55; --fy: .5; --bloques: 34; }
+  .hueco:nth-child(1) { --w: 52vw; --x: -6vw; --y: 52vh; }
+  .hueco:nth-child(2) { --w: 56vw; --x: 50vw; --y: 28vh; }
+  .hueco:nth-child(3) { --w: 34vw; --x: 30vw; --y: 14vh; }
   .landing h1 { top: 62vh; }
 }

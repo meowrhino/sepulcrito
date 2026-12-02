@@ -26,7 +26,7 @@
       "star": "#ff69b4",
       "header_star": "#d9d9d9",
       "title_font": "Irish Grover",
-      "text_font": "Times"
+      "text_font": "Helvetica"
     },
     "about": {
       "background": "#000000",
@@ -35,7 +35,7 @@
       "star": "#ff69b4",
       "header_star": "#d9d9d9",
       "title_font": "Anton",
-      "text_font": "Georgia"
+      "text_font": "Helvetica"
     }
   }
 }

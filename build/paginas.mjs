@@ -16,7 +16,7 @@
      obra/                                las obras, cada una en su estrella, en una pantalla
      obra/<slug>/                         una obra, como un proyecto (abajo)
      direccion-creativa/                  los proyectos, en lista; una flecha va pasando de uno a
-                                          otro y, al lado, sus fotos en estrellas
+                                          otro y, al lado, tres estrellas con sus fotos
      direccion-creativa/<slug>/           un proyecto, de lado (en el móvil, hacia abajo) y en
                                           cuatro partes: el inicio (la estrella con el logo y el
                                           texto), las fotos, los vídeos (.webm y YouTube) y el
@@ -24,7 +24,7 @@
      direccion-creativa/<slug>/<parte>/   una parte de un proyecto (Tattoox → Riverland), igual
      tattoo/                              el título, las citas corriendo y las fotos de tattoo/,
                                           en columnas, que ya asoman
-     about/                               la foto, el texto y el contacto
+     about/                               como un proyecto: el texto y el contacto, y su foto en una estrella
 
    Y la 404. Cada sección tiene su aspecto: sus colores y letras, en data/config.json (que
    aquí se vuelve un <style>); lo demás, en css/style.css, por la clase del <body>. */
@@ -56,6 +56,10 @@ const PATH = 'M261.065 0L322.694 189.675H522.13L360.783 306.9L422.412 496.575L26
 /* La estrella de los índices: un hueco con la foto (o las fotos, que va pasando) en mosaico;
    al pasar se despixela (js/astro.js). Sin JS, la primera foto con la forma de la estrella. */
 const mosaico = (fotos, n) => `<div class="astro" ${fotos.length > 1 ? `data-fotos="${fotos.join(' ')}"` : `data-src="${fotos[0]}"`} data-n="${n}" aria-hidden="true"><noscript><img class="sin-js" src="${fotos[0]}" alt=""></noscript></div>`;
+/* La estrella que es un hueco en una capa de toda la pantalla (la home, el inicio de un
+   proyecto): la misma, sin forma (la recorta su padre con clip-path). Sin JS, la foto ya
+   pixelada que hace el build. */
+const hueco = (foto, pixelada) => `<div class="astro" data-forma="rect" data-src="${foto}" aria-hidden="true"><noscript><img class="sin-js-px" src="${pixelada}" alt=""></noscript></div>`;
 const estrella = (cls) => `<svg class="${cls}" viewBox="0 0 522.13 496.575" aria-hidden="true"><path d="${PATH}"/></svg>`;
 
 /* La transición de la casa (JAMstack, patrones §6c; js/transicion.js): la
@@ -70,6 +74,7 @@ try {
   const d = JSON.parse(sessionStorage.getItem('transicion'));
   back = !d && performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
   if (d?.carga) html.style.setProperty('--carga', d.carga);
+  if (d?.estrella) html.classList.add('por-estrella');   // se ha entrado por una estrella: tapada con la portada (css/style.css)
   if (back || d) html.classList.add('tapada');
 } catch {}
 window.revelada = ${preview ? 'false' : "'onpagereveal' in window"} ? new Promise((done) => addEventListener('pagereveal', (e) => {
@@ -141,7 +146,7 @@ export function sitio({ site, config, about, projects, tattoo, aboutPhoto, versi
   const miniatura = (m, alt = '') => `<img src="${src(mini(m))}" width="${m.w}" height="${m.h}" alt="${esc(alt)}" loading="lazy">`;
 
   /* `body` es una función: se pinta después de saber R, la ruta a la raíz de esta página. */
-  function pagina({ path, title, description = site.description, image, seccion, body, css, noindex, volver }) {
+  function pagina({ path, title, description = site.description, image, seccion, body, css, noindex, volver, portada }) {
     R = path === null ? (site.url || '/') : (preview ? '' : '../'.repeat((prefijo + path).split('/').filter(Boolean).length));
     const full = title ? `${title} · ${site.title}` : site.title;
     const actual = path?.split('/')[0];
@@ -164,12 +169,13 @@ ${ogUrl ? `<meta property="og:image" content="${esc(ogUrl)}">\n<meta property="o
 <link rel="stylesheet" href="${src('css/transicion.css')}${version('css/transicion.css')}">
 <link rel="stylesheet" href="${src('css/style.css')}${version('css/style.css')}">
 <style>
-${variables}
+${variables}${portada ? `\nbody { --portada: url("${src(mini(portada))}"); }` : ''}
 </style>
 ${css ? `<link rel="stylesheet" href="${src(css)}${version(css)}">\n` : ''}<script src="${src('js/dibujo.js')}${version('js/dibujo.js')}" defer></script>
 <script src="${src('js/transicion.js')}${version('js/transicion.js')}" defer></script>
 <script src="${src('js/site.js')}${version('js/site.js')}" defer></script>
-${path !== '' ? `<script src="${src('js/astro.js')}${version('js/astro.js')}" defer></script>\n` : ''}${E && path !== '' ? `<link rel="stylesheet" href="${src(`estilos/${E.nombre}/estilo.css`)}${version(`estilos/${E.nombre}/estilo.css`)}">
+<script src="${src('js/astro.js')}${version('js/astro.js')}" defer></script>
+${E && path !== '' ? `<link rel="stylesheet" href="${src(`estilos/${E.nombre}/estilo.css`)}${version(`estilos/${E.nombre}/estilo.css`)}">
 <script src="${src(`estilos/${E.nombre}/estilo.js`)}${version(`estilos/${E.nombre}/estilo.js`)}" defer></script>
 ` : ''}</head>
 <body class="${seccion}${E && path !== '' ? ` estilo-${E.nombre}` : ''}">
@@ -217,22 +223,24 @@ ${c ? '' : `  <h1>${esc(site.lists.obra.name)}</h1>\n`}${obra.slice(c * 7, c * 7
   const dcIndex = () => pagina({
     path: 'direccion-creativa/', title: dcName, seccion: 'dc', image: dc[0]?.cover,
     description: `${dcName} de ${site.title}: ${dc.map((p) => p.title).join(', ')}.`,
-    /* --n: cuántos son, para que quepan en una pantalla. .turno: el que señala la flecha, con
-       sus fotos en las estrellas (js/site.js lo va pasando; al señalar uno, ese) */
+    /* --n: cuántos son, para que quepan en una pantalla. .turno: el que señala la flecha. Al
+       lado, tres estrellas fijas (.luceros, que también es un enlace al que toca) con sus tres
+       fotos (data-fotos): js/site.js pasa la flecha de uno a otro (al señalar uno, ese) y las
+       estrellas cambian de foto pixelándose un momento */
     body: () => E?.dc ? E.dc(ctx) : `<h1 class="oculto">${esc(dcName)}</h1>
 <main class="proyectos" style="--n:${dc.length}">
-${dc.map((p, i) => `  <a class="proyecto${i ? '' : ' turno'}" href="${link(p.path)}">
-    <span class="proyecto-titulo">${esc(p.title)}</span>
-    <span class="luceros">${tres(p).map((m) => `<img class="lucero" src="${src(mini(m))}" alt="">`).join('')}</span>
-  </a>`).join('\n')}
-</main>`,
+${dc.map((p, i) => `  <a class="proyecto${i ? '' : ' turno'}" href="${link(p.path)}" data-fotos="${tres(p).map((m) => src(mini(m))).join(' ')}"><span class="proyecto-titulo">${esc(p.title)}</span></a>`).join('\n')}
+</main>
+${dc.length ? `<a class="luceros" href="${link(dc[0].path)}" tabindex="-1" aria-hidden="true">
+${tres(dc[0]).map((m) => `  <div class="astro" data-limpia data-src="${src(mini(m))}"><noscript><img class="sin-js" src="${src(mini(m))}" alt=""></noscript></div>`).join('\n')}
+</a>` : ''}`,
   });
 
   /* El principio (y el final) de un proyecto es su portada: de fondo, la foto teñida del color
      de la sección; la estrella es un hueco en el tinte, con la foto en sus colores y en
-     mosaico (al pasar, tal cual). Encima, su logo; si no tiene, debajo, su título. */
+     mosaico (al pasar, se deshace). Encima, su logo; si no tiene, debajo, su título. */
   const marca = (p, foto) => `<img class="inicio-fondo" src="${src(foto.src)}" alt="">
-  <div class="marca"><div class="marca-hueco"><img class="marca-px" src="${src(astro(foto))}" alt=""><img class="marca-foto" src="${src(foto.src)}" alt=""></div></div>
+  <div class="marca"><div class="marca-hueco">${hueco(src(foto.src), src(astro(foto)))}</div></div>
   ${p.logo ? `<img class="logo" src="${src(p.logo.src)}" width="${p.logo.w}" height="${p.logo.h}" alt="${esc(p.title)}">` : `<span class="marca-titulo">${esc(p.title)}</span>`}`;
 
   /** Un vídeo de YouTube: su fotograma con el play, que es un enlace. El reproductor
@@ -258,6 +266,13 @@ ${dc.map((p, i) => `  <a class="proyecto${i ? '' : ' turno'}" href="${link(p.pat
     const yts = (yo.links || []).filter(youtube);
     const nombre = `${esc(yo.title)}${yo.year ? ` <span>${yo.year}</span>` : ''}`;
     const sig = sigDe(p, g);
+    /* adónde se puede saltar (la tira va de lado y no se ve que sigue): «12 fotos →» */
+    const cuantos = (n, uno) => `${n} ${uno}${n > 1 ? 's' : ''}`;
+    const nv = webms.length + yts.length;
+    const saltos = fotos.length || nv ? `
+      <ul class="saltos">
+${[fotos.length && `<a href="#fotos">${cuantos(fotos.length, 'foto')} →</a>`, nv && `<a href="#videos">${cuantos(nv, 'vídeo')} →</a>`].filter(Boolean).map((a) => `        <li>${a}</li>`).join('\n')}
+      </ul>` : '';
     /* el texto, en dos columnas: a la izquierda, de qué es (el título y el año; en un proyecto
        por partes, el proyecto y sus partes, con una flecha en la que se está); a la derecha, el texto */
     const de = p.groups.length ? `${g ? `<a class="pieza-titulo" href="${link(p.path)}">${esc(p.title)}</a>` : `<h1 class="pieza-titulo">${esc(p.title)}</h1>`}
@@ -268,7 +283,7 @@ ${p.groups.map((x) => `        <li><a href="${link(`${p.path}${x.slug}/`)}"${x =
 <section class="pantalla inicio">
   <div class="pantalla-texto">
     <div class="pieza-de">
-      ${de || `<h1 class="pieza-titulo">${nombre}</h1>`}
+      ${de || `<h1 class="pieza-titulo">${nombre}</h1>`}${saltos}
     </div>
     <div class="pieza-cuerpo">
 ${g ? `<h1 class="pieza-titulo">${nombre}</h1>\n` : ''}${parrafos(yo.text)}
@@ -282,10 +297,10 @@ ${p.groups.map((x) => `  <a class="parte" href="${link(`${p.path}${x.slug}/`)}">
     <span>${esc(x.title)}</span>
   </a>`).join('\n')}
 </section>` : ''}
-${fotos.length ? `<section class="pantalla fila">
+${fotos.length ? `<section class="pantalla fila" id="fotos">
 ${fotos.map((m, i) => `  ${pieza(m, `${titulo}, ${i + 1}`, i > 0)}`).join('\n')}
 </section>` : ''}
-${webms.length || yts.length ? `<section class="pantalla videos">
+${nv ? `<section class="pantalla videos" id="videos">
 ${[...webms.map((m, i) => pieza(m, `${titulo}, vídeo ${i + 1}`)), ...yts.map((l) => embed(l, titulo))].map((x) => `  ${x}`).join('\n')}
 </section>` : ''}
 <section class="pantalla inicio final">
@@ -306,7 +321,7 @@ ${enlaces((yo.links || []).filter((l) => !youtube(l)))}
 
   const proyecto = (p, g) => pagina({
     path: g ? `${p.path}${g.slug}/` : p.path, title: g ? `${p.title} · ${g.title}` : p.title, seccion: `${CLASE[p.section]} ${E?.proyecto ? 'proyecto' : 'pieza'}`,
-    image: (g || p).cover, noindex: p.hidden,
+    image: (g || p).cover, noindex: p.hidden, portada: E?.proyecto ? null : (g || p).cover,
     volver: g ? { href: p.path, text: p.title } : { href: `${p.section}/`, text: site.lists[p.section].name },
     description: (g || p).text?.[0]?.slice(0, 160) || `${g ? `${g.title}, de ${p.title}` : `${p.title}${p.year ? `, ${p.year}` : ''}`}: ${site.lists[p.section].name} de ${site.title}.`,
     body: () => (E?.proyecto ? E.proyecto(ctx, p, g) : tira(p, g)),
@@ -328,23 +343,33 @@ ${tattoo.map((m, i) => `  <a href="${src(m.src)}">${miniatura(m, `tattoo ${i + 1
     path: 'about/', title: 'about', seccion: 'about', image: aboutPhoto,
     description: about.text?.[0]?.slice(0, 160) || site.description,
     body: () => E?.about ? E.about(ctx) : `<main class="sobre">
-  <img class="sobre-foto" src="${src(aboutPhoto.src)}" width="${aboutPhoto.w}" height="${aboutPhoto.h}" alt="${esc(site.title)}">
-  <div class="sobre-texto">
-    <h1>${esc(site.title)}</h1>
-    <p class="sobre-lema">${esc(site.lema)}</p>
-${parrafos(about.text)}
-    <p class="sobre-contacto">${[
+  <div class="pantalla-texto">
+    <div class="pieza-de">
+      <ul class="enlaces">
+${[
       instagram && `<a href="${esc(instagram)}" target="_blank" rel="noopener">instagram @${esc(site.instagram)}</a>`,
       site.email && `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`,
-    ].filter(Boolean).join('<br>')}</p>
-    <p class="firma">web: <a href="https://meowrhino.studio" target="_blank" rel="noopener">meowrhino.studio</a></p>
+    ].filter(Boolean).map((a) => `        <li>${a}</li>`).join('\n')}
+      </ul>
+      <p class="firma">web: <a href="https://meowrhino.studio" target="_blank" rel="noopener">meowrhino.studio</a></p>
+    </div>
+    <div class="pieza-cuerpo">
+${parrafos(about.text)}
+    </div>
+  </div>
+  <div class="sobre-marca">
+    ${mosaico([src(aboutPhoto.src)], 22)}
+    <h1>${esc(site.title)}</h1>
+    <p class="sobre-lema">${esc(site.lema)}</p>
   </div>
 </main>`,
   });
 
   const homePagina = () => pagina({
     path: '', seccion: 'home', image: { src: 'assets/img/home.webp' }, css: 'css/home.css',
-    body: () => home({ site, esc, r: R, link, version, pixel }),
+    /* las tres estrellas de la landing, las puertas de las tres primeras secciones del menú
+       (la que queda, el about, es el nombre): cada una con el color al que se entra */
+    body: () => home({ site, esc, r: R, link, version, pixel, puertas: site.menu.filter((m) => m.href !== 'about/' && config.sections[m.href.split('/')[0]]).slice(0, 3).map((m) => ({ ...m, fondo: config.sections[m.href.split('/')[0]].background })), hueco }),
   });
 
   /* Lo que reciben las plantillas de un estilo (estilos/<letra>/plantillas.mjs). Las funciones
@@ -378,7 +403,7 @@ ${parrafos(about.text)}
     render: (path) => pages.get(path)?.(),
     notFound: () => pagina({
       path: null, title: 'no está', seccion: 'about',
-      body: () => `<main class="sobre sobre-404"><div class="sobre-texto"><h1>esta página no está</h1><p class="sobre-contacto"><a href="${link('')}">volver a la home</a></p></div></main>`,
+      body: () => `<main class="sobre"><div class="pantalla-texto"><div class="pieza-de"><h1 class="pieza-titulo">esta página no está</h1></div><div class="pieza-cuerpo"><p class="texto"><a href="${link('')}">volver a la home →</a></p></div></div></main>`,
     }),
   };
 }
