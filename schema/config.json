@@ -70,7 +70,6 @@
         "color",
         "highlight",
         "star",
-        "header_star",
         "title_font",
         "text_font"
       ],
@@ -97,10 +96,6 @@
         "star": {
           "$ref": "#/$defs/color",
           "description": "El color de la estrella de cada obra o proyecto (con su foto pixelada dentro) y de su halo, en hexadecimal: \"#ff69b4\"."
-        },
-        "header_star": {
-          "$ref": "#/$defs/color",
-          "description": "El color de la estrella grande del principio de la sección (la que gira al bajar), en hexadecimal: \"#d9d9d9\"."
         },
         "title_font": {
           "$ref": "#/$defs/letra",

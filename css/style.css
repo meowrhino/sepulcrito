@@ -7,8 +7,7 @@
 /* Cada sección con su aspecto: los colores y las letras de cada una están en
    data/config.json, y el build los pone en un <style> de cada página como estas
    variables, por la clase del <body> (.obra, .dc, .tattoo, .about): --fondo,
-   --tinta y --menu, --activa, --astro (la estrella de un proyecto), --estrella
-   (la grande de la cabecera), --titular y --letra. Aquí, lo de por defecto y la
+   --tinta y --menu, --activa, --astro (el brillo de las estrellas), --titular y --letra. Aquí, lo de por defecto y la
    home. --bg es el color al que funde la transición (css/transicion.css). */
 :root {
   --guion: Pinyon, "Snell Roundhand", "Apple Chancery", cursive;
@@ -17,7 +16,7 @@
   --llega: cubic-bezier(.08, .6, .3, 1);   /* lo que llega, frenando (a ritmo de zoom) */
   --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='522.13' height='496.575' viewBox='0 0 522.13 496.575'%3E%3Cpath d='M261.065 0L322.694 189.675H522.13L360.783 306.9L422.412 496.575L261.065 379.35L99.718 496.575L161.347 306.9L0 189.675H199.436L261.065 0Z'/%3E%3C/svg%3E");   /* la estrella del Figma, de máscara */
 }
-body   { --fondo: #fff; --tinta: #000; --menu: #000; --activa: #ff69b4; --estrella: #d9d9d9; --astro: #ff69b4; --titular: Anton, Impact, sans-serif; --bg: var(--fondo); }
+body   { --fondo: #fff; --tinta: #000; --menu: #000; --activa: #ff69b4; --astro: #ff69b4; --titular: Anton, Impact, sans-serif; --bg: var(--fondo); }
 .home  { --menu: #fff; --activa: #000; }
 
 * { box-sizing: border-box; margin: 0; }

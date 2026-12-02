@@ -6,7 +6,6 @@
       "color": "#000000",
       "highlight": "#ffffff",
       "star": "#ffffff",
-      "header_star": "#d9d9d9",
       "title_font": "Italianno",
       "text_font": "Helvetica"
     },
@@ -15,7 +14,6 @@
       "color": "#000000",
       "highlight": "#ff69b4",
       "star": "#ff69b4",
-      "header_star": "#ffd3ec",
       "title_font": "Instrument Serif",
       "text_font": "Helvetica"
     },
@@ -24,7 +22,6 @@
       "color": "#000000",
       "highlight": "#ffffff",
       "star": "#ff69b4",
-      "header_star": "#d9d9d9",
       "title_font": "Irish Grover",
       "text_font": "Helvetica"
     },
@@ -33,7 +30,6 @@
       "color": "#ffffff",
       "highlight": "#ff8ff9",
       "star": "#ff69b4",
-      "header_star": "#d9d9d9",
       "title_font": "Anton",
       "text_font": "Helvetica"
     }

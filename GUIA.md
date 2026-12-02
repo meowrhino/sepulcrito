@@ -206,7 +206,8 @@ número. No hay JSON: solo las fotos.
 
 - El texto, en `data/about.json` → `text` (lista de párrafos).
 - La foto, `about/1.webp`. Para cambiarla, pásala por imgToWeb y sustitúyela
-  con el mismo nombre.
+  con el mismo nombre. Sale dentro de una estrella, pixelada hasta que se pasa
+  por encima (como las portadas): mejor una con la cara hacia el centro.
 - El Instagram y el email, en `data/site.json`: `"instagram"` (solo el usuario,
   sin la @: `"sepulcrito"`) y `"email"`. Salen en el about, y el Instagram
   también en tattoo, para pedir cita.
@@ -221,14 +222,15 @@ En `data/config.json`, uno por sección (`obra`, `direccion-creativa`,
 | `background` | el fondo | `"#ff69b4"` |
 | `color` | la letra y el menú | `"#000000"` |
 | `highlight` | lo activo: la sección del menú en la que estás y lo que pasas con el ratón | `"#ffffff"` |
-| `star` | la estrella de cada obra o proyecto, y su brillo | `"#ff69b4"` |
-| `header_star` | la estrella grande del principio de la sección | `"#d9d9d9"` |
+| `star` | el brillo de las estrellas de la sección | `"#ff69b4"` |
 | `title_font` | la letra de los títulos grandes | `"Italianno"` |
-| `text_font` | la letra de los textos | `"Times"` |
+| `text_font` | la letra de los textos y del menú | `"Helvetica"` |
 
 Los colores van en hexadecimal (`"#"` y seis cifras o letras). Las letras que
 hay: `"Anton"`, `"Italianno"`, `"Pinyon"`, `"Instrument Serif"`,
 `"Irish Grover"`, `"Times"`, `"Georgia"` y `"Helvetica"` (VS Code te las propone).
+Ahora todas las secciones leen en `"Helvetica"`: si cambias `text_font`, mejor
+en las cuatro a la vez, para que la web se lea toda igual.
 
 ---
 

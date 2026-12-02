@@ -130,7 +130,7 @@ export function sitio({ site, config, about, projects, tattoo, aboutPhoto, versi
 
   /* data/config.json → las variables de css/style.css, una regla por sección (la clase del
      <body>). Los colores y las letras ya vienen comprobados por schema/config.json. */
-  const variables = Object.entries(config.sections).map(([s, c]) => `.${CLASE[s]} { --fondo: ${c.background}; --tinta: ${c.color}; --menu: ${c.color}; --activa: ${c.highlight}; --astro: ${c.star}; --estrella: ${c.header_star}; --titular: ${LETRAS[c.title_font]}; --letra: ${LETRAS[c.text_font]}; }`).join('\n');
+  const variables = Object.entries(config.sections).map(([s, c]) => `.${CLASE[s]} { --fondo: ${c.background}; --tinta: ${c.color}; --menu: ${c.color}; --activa: ${c.highlight}; --astro: ${c.star}; --titular: ${LETRAS[c.title_font]}; --letra: ${LETRAS[c.text_font]}; }`).join('\n');
 
   /* R: de la página que se pinta a la raíz ('../../' en obra/x/). */
   let R = '';
