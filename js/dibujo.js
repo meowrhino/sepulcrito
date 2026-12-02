@@ -50,7 +50,11 @@
     if (!foto) return fundir(0, 1);
     await el.astro.ir(Infinity, 260);
     const r = el.getBoundingClientRect();
-    const W = innerWidth, H = innerHeight, iw = foto.naturalWidth, ih = foto.naturalHeight;
+    capa = document.createElement('div');
+    capa.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:10;overflow:hidden;pointer-events:none;visibility:hidden';
+    document.body.append(capa);
+    // la foto acaba como el fondo quieto de la página nueva: a toda la pantalla grande (100lvh)
+    const W = capa.clientWidth, H = capa.clientHeight, iw = foto.naturalWidth, ih = foto.naturalHeight;
     const css = getComputedStyle(el);
     const num = (v, d) => { const x = parseFloat(css.getPropertyValue(v)); return isFinite(x) ? x : d; };
     const k0 = Math.max(r.width / iw, r.height / ih), k1 = Math.max(k0, W / iw, H / ih);
@@ -61,8 +65,6 @@
     const cx0 = r.left + r.width / 2, cy0 = r.top + r.width * 0.5257;
     const fx = (W / 2 - cx0 * K) / (1 - K), fy = (H / 2 - cy0 * K) / (1 - K);
 
-    capa = document.createElement('div');
-    capa.style.cssText = 'position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none';
     const img = new Image();
     img.src = foto.currentSrc || foto.src;
     img.style.cssText = `position:absolute;left:0;top:0;width:${iw}px;height:${ih}px;max-width:none;transform-origin:0 0`;
@@ -77,7 +79,7 @@
       img.style.transform = `translate(${x0 + (x1 - x0) * t}px, ${y0 + (y1 - y0) * t}px) scale(${k0 * (k1 / k0) ** t})`;
     };
     pinta(0);
-    document.body.append(capa);
+    capa.style.visibility = '';
     return anima(850, pinta);
   }
 

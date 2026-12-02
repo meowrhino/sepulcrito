@@ -24,7 +24,7 @@
      direccion-creativa/<slug>/<parte>/   una parte de un proyecto (Tattoox → Riverland), igual
      tattoo/                              el título, las citas corriendo y las fotos de tattoo/,
                                           en columnas, que ya asoman
-     about/                               como un proyecto: el texto y el contacto, y su foto en una estrella
+     about/                               el texto, su foto con el nombre y la estrella que lleva a instagram
 
    Y la 404. Cada sección tiene su aspecto: sus colores y letras, en data/config.json (que
    aquí se vuelve un <style>); lo demás, en css/style.css, por la clase del <body>. */
@@ -103,6 +103,21 @@ function enlaces(links) {
     return `  <li><a href="${esc(l)}" target="_blank" rel="noopener">ver en ${esc(s)}${total[s] > 1 ? ` ${visto[s]}` : ''} ↗</a></li>`;
   }).join('\n')}\n</ul>`;
 }
+
+/** Los enlaces de fuera, como nombres (en la letra de la sección, con su flecha): «Instagram»;
+    si hay varios del mismo sitio, el sitio y sus números: «Instagram 1 2 3». */
+function puertas(links) {
+  if (!links?.length) return '';
+  const sitios = new Map();
+  for (const l of links) sitios.set(sitioDe(l), [...(sitios.get(sitioDe(l)) || []), l]);
+  const a = (l, texto, nombre) => `<a href="${esc(l)}" target="_blank" rel="noopener"${nombre ? ` aria-label="${esc(nombre)}"` : ''}>${texto}</a>`;
+  return `<ul class="puertas">\n${[...sitios].map(([sitio, ls]) => `  <li>${ls.length > 1
+    ? `<span>${esc(sitio)}</span> ${ls.map((l, i) => a(l, i + 1, `${sitio} ${i + 1}`)).join(' ')}`
+    : a(ls[0], esc(sitio))}</li>`).join('\n')}\n</ul>`;
+}
+/** Un texto de líneas cortas (créditos: «Dirección de arte», «Riverland», «2026») es un rótulo,
+    no algo que leer: va grande y en la letra de la sección. */
+const corto = (text) => text?.length > 0 && text.length <= 6 && text.every((t) => t.length <= 100);
 
 /**
  * La web, con lo que hace falta para pintarla:
@@ -243,12 +258,12 @@ ${tres(dc[0]).map((m) => `  <div class="astro" data-limpia data-src="${src(mini(
 </a>` : ''}`,
   });
 
-  /* El principio (y el final) de un proyecto es su portada: de fondo, la foto teñida del color
-     de la sección; la estrella es un hueco en el tinte, con la foto en sus colores y en
-     mosaico (al pasar, se deshace). Encima, su logo; si no tiene, debajo, su título. Y
-     debajo, `pie`: como en la lista de su sección, la estrella lleva su nombre y su año. */
-  const marca = (p, foto, pie = '') => `<img class="inicio-fondo" src="${src(foto.src)}" alt="">
-  <div class="marca"><div class="marca-hueco">${hueco(src(foto.src), src(astro(foto)))}</div></div>
+  /* La portada de un proyecto está quieta de fondo en toda su página (.fondo-fijo, en tira()),
+     teñida del color de la sección, y lo demás pasa por encima. La estrella del principio (y
+     la del final) es un hueco en el tinte: se mueve con la página, y la foto de dentro, en sus
+     colores y en mosaico (al pasar, se deshace), está tan quieta como la del fondo. Encima, su
+     logo; si no tiene, debajo, su título. Y debajo, `pie`: el año y adónde saltar. */
+  const marca = (p, foto, pie = '') => `<div class="marca"><i class="marca-halo"><i></i></i><div class="marca-hueco">${hueco(src(foto.src), src(astro(foto)))}</div></div>
   ${p.logo ? `<img class="logo" src="${src(p.logo.src)}" width="${p.logo.w}" height="${p.logo.h}" alt="${esc(p.title)}">\n  ` : ''}<div class="marca-pie">${p.logo ? '' : `<span class="marca-titulo">${esc(p.title)}</span>`}${pie}</div>`;
 
   /** Un vídeo de YouTube: su fotograma con el play, que es un enlace. El reproductor
@@ -295,11 +310,13 @@ ${p.groups.map((x) => `        <li><a href="${link(`${p.path}${x.slug}/`)}"${x =
       </ul>
     </nav>
     ` : '';
+    const final = yo.text2?.length ? yo.text2 : yo.text;
     return `<main class="tira">
+<img class="fondo-fijo" src="${src(yo.cover.src)}" alt="">
 <section class="pantalla inicio">
   <h1 class="oculto">${esc(titulo)}</h1>
   <div class="pantalla-texto">
-    ${lista}<div class="pieza-cuerpo">
+    ${lista}<div class="pieza-cuerpo${corto(yo.text) ? ' corto' : ''}">
 ${parrafos(yo.text)}
     </div>
   </div>
@@ -319,9 +336,9 @@ ${[...webms.map((m, i) => pieza(m, `${titulo}, vídeo ${i + 1}`)), ...yts.map((l
 </section>` : ''}
 <section class="pantalla inicio final">
   <div class="pantalla-texto">
-    <div class="pieza-cuerpo">
-${parrafos(yo.text2?.length ? yo.text2 : yo.text)}
-${enlaces((yo.links || []).filter((l) => !youtube(l)))}
+    <div class="pieza-cuerpo${corto(final) ? ' corto' : ''}">
+${parrafos(final)}
+${puertas((yo.links || []).filter((l) => !youtube(l)))}
       <a class="siguiente" href="${link(sig.href)}">siguiente <b>${esc(sig.title)}</b></a>
     </div>
   </div>
@@ -353,26 +370,23 @@ ${tattoo.map((m, i) => `  <a href="${src(m.src)}">${miniatura(m, `tattoo ${i + 1
   const aboutPagina = () => pagina({
     path: 'about/', title: 'about', seccion: 'about', image: aboutPhoto,
     description: about.text?.[0]?.slice(0, 160) || site.description,
+    /* el texto en una columna; a la derecha, su foto tal cual, con el nombre y el lema; y la
+       estrella, que aquí es la puerta a instagram: dentro van pasando las portadas de obra */
     body: () => E?.about ? E.about(ctx) : `<main class="sobre">
-  <div class="pantalla-texto">
-    <div class="pieza-de">
-      <ul class="enlaces">
-${[
-      instagram && `<a href="${esc(instagram)}" target="_blank" rel="noopener">instagram @${esc(site.instagram)}</a>`,
-      site.email && `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`,
-    ].filter(Boolean).map((a) => `        <li>${a}</li>`).join('\n')}
-      </ul>
-      <p class="firma">web: <a href="https://meowrhino.studio" target="_blank" rel="noopener">meowrhino.studio</a></p>
-    </div>
-    <div class="pieza-cuerpo">
+  <div class="sobre-texto">
 ${parrafos(about.text)}
-    </div>
+${instagram ? `    <a class="siguiente sobre-puerta" href="${esc(instagram)}" target="_blank" rel="noopener">
+      ${mosaico(obra.slice(0, 6).map((p) => src(mini(p.cover))), 12)}
+      <span>instagram <b>@${esc(site.instagram)}</b></span>
+    </a>\n` : ''}${site.email ? `    <a class="siguiente" href="mailto:${esc(site.email)}">email <b>${esc(site.email)}</b></a>\n` : ''}    <p class="firma">web: <a href="https://meowrhino.studio" target="_blank" rel="noopener">meowrhino.studio</a></p>
   </div>
-  <div class="sobre-marca">
-    ${mosaico([src(aboutPhoto.src)], 22)}
-    <h1>${esc(site.title)}</h1>
-    <p class="sobre-lema">${esc(site.lema)}</p>
-  </div>
+  <figure class="sobre-marca">
+    <img class="sobre-foto" src="${src(aboutPhoto.src)}" width="${aboutPhoto.w}" height="${aboutPhoto.h}" alt="${esc(site.title)}">
+    <figcaption>
+      <h1>${esc(site.title)}</h1>
+      <p class="sobre-lema">${esc(site.lema)}</p>
+    </figcaption>
+  </figure>
 </main>`,
   });
 
@@ -414,7 +428,7 @@ ${parrafos(about.text)}
     render: (path) => pages.get(path)?.(),
     notFound: () => pagina({
       path: null, title: 'no está', seccion: 'about',
-      body: () => `<main class="sobre"><div class="pantalla-texto"><div class="pieza-de"><h1 class="pieza-titulo">esta página no está</h1></div><div class="pieza-cuerpo"><p class="texto"><a href="${link('')}">volver a la home →</a></p></div></div></main>`,
+      body: () => `<main class="sobre"><div class="sobre-texto"><h1 class="oculto">esta página no está</h1><a class="siguiente" href="${link('')}">esta página no está <b>volver a la home</b></a></div></main>`,
     }),
   };
 }

@@ -95,8 +95,9 @@ luego los pasos 3 a 5.
 
 Se lee de lado (en el móvil, hacia abajo), en cuatro partes:
 
-1. **El inicio**: el fondo de su sección, la estrella con el logo (o el
-   título) y el texto (`text`).
+1. **El inicio**: la estrella con el logo (o el título) y el texto (`text`).
+   De fondo, en toda la página, la portada (`cover`) teñida del color de la
+   sección: se queda quieta y lo demás pasa por encima.
 2. **Las fotos** (`photos`).
 3. **Los vídeos**: los suyos (`.webm`) y los de YouTube (`links`). Si no hay,
    esta parte no sale.
@@ -114,6 +115,11 @@ comillas y separados por comas:
   "Segundo párrafo."
 ],
 ```
+
+**Corto o largo, sale distinto**: si son pocas líneas cortas (los créditos de
+un proyecto: "Dirección de arte", "Riverland", "2026"), salen grandes, en la
+letra de la sección, una debajo de otra. Si hay un párrafo largo, sale todo
+pequeño, para leer. No hay que marcar nada: lo decide la web por lo que mide.
 
 Si está vacío (`"text": []`), la página sale sin texto. Para que el final
 tenga otro texto, añade `text2` debajo, igual:
@@ -157,7 +163,8 @@ Cuanto más corto, mejor. Un archivo no puede pasar de **25 MB**.
 
 En `links`, la lista de direcciones. Un vídeo de **YouTube** sale en la
 parte de los vídeos, a pantalla entera (se ve su fotograma y se pone al
-darle). Lo demás sale al final como "ver en instagram ↗":
+darle). Lo demás sale al final con el nombre del sitio ("Instagram"; si hay
+varios del mismo, "Instagram 1 2 3"):
 
 ```json
 "links": [
@@ -206,8 +213,7 @@ número. No hay JSON: solo las fotos.
 
 - El texto, en `data/about.json` → `text` (lista de párrafos).
 - La foto, `about/1.webp`. Para cambiarla, pásala por imgToWeb y sustitúyela
-  con el mismo nombre. Sale dentro de una estrella, pixelada hasta que se pasa
-  por encima (como las portadas): mejor una con la cara hacia el centro.
+  con el mismo nombre. Sale entera, tal cual.
 - El Instagram y el email, en `data/site.json`: `"instagram"` (solo el usuario,
   sin la @: `"sepulcrito"`) y `"email"`. Salen en el about, y el Instagram
   también en tattoo, para pedir cita.
