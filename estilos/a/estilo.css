@@ -64,7 +64,6 @@
 }
 .estilo-a .lema span { padding-right: .3em; }
 @keyframes correr { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .estilo-a .lema { animation: none; } }
 
 .a-gigante { font: 400 1em/.85 var(--titular); }
 .texto { font: 15px/1.4 var(--letra); text-transform: lowercase; max-width: 32em; margin-top: .9em; }

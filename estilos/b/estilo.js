@@ -50,7 +50,7 @@ if (muro) {
   }
 
   // con ratón, una cam se destapa sola de vez en cuando
-  if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (matchMedia('(hover: hover)').matches) {
     setInterval(() => {
       const v = visibles().filter((c) => !c.matches(':hover'));
       if (v.length) flash(v[Math.floor(Math.random() * v.length)], 1300);

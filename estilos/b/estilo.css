@@ -285,10 +285,3 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--arriba); }
   .perfil { grid-template-columns: 1fr; }
   .perfil-cam { position: relative; top: 0; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .vivo::before, .chat-cabeza::before, .ticker-pista, .chat-mensajes > :first-child { margin-top: auto; }
-.chat-mensajes .sistema { color: #888; font-style: italic; }
-.chat-mensajes p { animation: none; }
-  html { scroll-behavior: auto; }
-}
