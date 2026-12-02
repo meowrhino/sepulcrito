@@ -2,7 +2,8 @@
    - los vídeos se ponen solos, sin sonido, cuando se ven, y se paran cuando no;
    - en la tira de un proyecto, la rueda del ratón mueve de lado;
    - un vídeo de YouTube es su fotograma hasta que se le da: entonces se pone el reproductor
-     (youtube-nocookie, de oriol-colomer). Con cmd/ctrl/shift el enlace abre aparte. */
+     (youtube-nocookie, de oriol-colomer). Con cmd/ctrl/shift el enlace abre aparte;
+   - en dirección creativa, la flecha va pasando de proyecto en proyecto. */
 
 const videos = document.querySelectorAll('video');
 if (videos.length && 'IntersectionObserver' in window) {
@@ -34,4 +35,14 @@ for (const a of document.querySelectorAll('a.yt[data-yt]')) {
       src: `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&rel=0&playsinline=1${a.dataset.t ? `&start=${a.dataset.t}` : ''}`,
     }));
   });
+}
+
+// dirección creativa: la flecha va pasando de un proyecto a otro; al señalar uno, se queda en él
+const proyectos = document.querySelector('.proyectos');
+if (proyectos) {
+  const turno = (a) => { proyectos.querySelector('.turno')?.classList.remove('turno'); a.classList.add('turno'); };
+  for (const a of proyectos.children) for (const t of ['pointerenter', 'focus']) a.addEventListener(t, () => turno(a));
+  setInterval(() => {
+    if (!proyectos.matches(':hover, :focus-within')) turno(proyectos.querySelector('.turno').nextElementSibling || proyectos.firstElementChild);
+  }, 2200);
 }

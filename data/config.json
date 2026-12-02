@@ -8,7 +8,7 @@
       "star": "#ffffff",
       "header_star": "#d9d9d9",
       "title_font": "Italianno",
-      "text_font": "Times"
+      "text_font": "Helvetica"
     },
     "direccion-creativa": {
       "background": "#ffffff",
@@ -17,7 +17,7 @@
       "star": "#ff69b4",
       "header_star": "#ffd3ec",
       "title_font": "Instrument Serif",
-      "text_font": "Times"
+      "text_font": "Helvetica"
     },
     "tattoo": {
       "background": "#ff0000",

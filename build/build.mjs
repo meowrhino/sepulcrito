@@ -138,8 +138,8 @@ const version = (file) => {
    solo si no están o ha cambiado la foto de la que salen:
      mini/<src>        la foto a 900 px de ancho, para las listas y tattoo
      og/<src>.jpg      la de compartir, 1200×630, recortada por lo que importa
-     astro/<src>       la portada en 28 bloques, para la estrella de su proyecto
-                       (el CSS la estira sin suavizar)
+     astro/<src>       la portada entera en 64 bloques de ancho, para la estrella de su
+                       proyecto (el CSS la estira sin suavizar, encima de la foto)
    Las plantillas las piden mientras pintan y sharp va aparte (es asíncrono):
    una primera pasada apunta cuáles hacen falta, se hacen, y se pinta. */
 let sharp;
@@ -206,11 +206,11 @@ if (sharp) {
     } catch (e) { console.warn(`⚠ ${src}: no se ha podido hacer su foto pequeña (${e.message})`); }
   }
   for (const src of astroWanted) {
-    const out = join(CACHE, 'astro', src);
+    const out = join(CACHE, 'astro64', src);
     try {
       if (!fresh(out, src)) {
         mkdirSync(dirname(out), { recursive: true });
-        await sharp(join(ROOT, src)).resize(28, 27, { fit: 'cover', position: 'attention' }).webp({ lossless: true }).toFile(out);
+        await sharp(join(ROOT, src)).resize({ width: 64 }).webp({ lossless: true }).toFile(out);
       }
       astroDone.add(src);
     } catch (e) { console.warn(`⚠ ${src}: no se ha podido pixelar para la estrella (${e.message}); sale la foto tal cual`); }
@@ -246,7 +246,7 @@ for (const d of ['css', 'js', 'fonts', 'assets', 'tattoo', 'about', 'projects'])
 for (const { nombre } of estilos) cpSync(join(ROOT, 'estilos', nombre), join(OUT, 'estilos', nombre), { recursive: true, filter: (f) => sinNotas(f) && !f.endsWith('.mjs') });
 cpSync(join(ROOT, '_headers'), join(OUT, '_headers'));
 for (const src of miniDone) { mkdirSync(dirname(join(OUT, 'mini', src)), { recursive: true }); cpSync(join(CACHE, 'mini', src), join(OUT, 'mini', src)); }
-for (const src of astroDone) { mkdirSync(dirname(join(OUT, 'astro', src)), { recursive: true }); cpSync(join(CACHE, 'astro', src), join(OUT, 'astro', src)); }
+for (const src of astroDone) { mkdirSync(dirname(join(OUT, 'astro', src)), { recursive: true }); cpSync(join(CACHE, 'astro64', src), join(OUT, 'astro', src)); }
 if (ytDone.size) cpSync(join(CACHE, 'yt'), join(OUT, 'yt'), { recursive: true });
 if (pixelDone) { mkdirSync(dirname(join(OUT, 'pixel', PIXEL)), { recursive: true }); cpSync(join(CACHE, 'pixel', PIXEL), join(OUT, 'pixel', PIXEL)); }
 for (const src of ogDone) { mkdirSync(dirname(join(OUT, ogPath(src))), { recursive: true }); cpSync(join(CACHE, ogPath(src)), join(OUT, ogPath(src))); }

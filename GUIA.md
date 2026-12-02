@@ -228,7 +228,7 @@ En `data/config.json`, uno por sección (`obra`, `direccion-creativa`,
 
 Los colores van en hexadecimal (`"#"` y seis cifras o letras). Las letras que
 hay: `"Anton"`, `"Italianno"`, `"Pinyon"`, `"Instrument Serif"`,
-`"Irish Grover"`, `"Times"` y `"Georgia"` (VS Code te las propone).
+`"Irish Grover"`, `"Times"`, `"Georgia"` y `"Helvetica"` (VS Code te las propone).
 
 ---
 

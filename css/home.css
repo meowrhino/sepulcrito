@@ -19,16 +19,26 @@
 .landing::before { background: #ff6cf2; mix-blend-mode: multiply; }
 .landing::after { background: #7a0a8a; mix-blend-mode: screen; opacity: .4; }
 
-/* las estrellas, huecos en el rosa: la foto pixelada y en sus colores, con el halo */
+/* las estrellas, huecos en el rosa: la foto pixelada y en sus colores, con el halo. Cada
+   una es una capa de toda la pantalla recortada con su estrella (clip-path, que también
+   recorta dónde se toca: --x, --y, su esquina; --w, su ancho); al pasar, la foto tal cual */
 /* el halo, más claro que el rosa de la foto para que se vea */
 .huecos { position: absolute; inset: 0; z-index: 2; filter: drop-shadow(0 0 max(.4vw, 3px) #ffd6fc) drop-shadow(0 0 max(1.3vw, 10px) #ffd6fc); pointer-events: none; }
-.huecos img {
-  image-rendering: pixelated;
-  mask-image: var(--estrella), var(--estrella), var(--estrella);
-  mask-repeat: no-repeat;
-  mask-size: 19vw auto, 33vw auto, 35vw auto;
-  mask-position: 35vw 19vh, 4vw 43vh, 63vw 21vh;
+.hueco {
+  position: absolute; inset: 0; pointer-events: auto;
+  clip-path: polygon(
+    calc(var(--x) + var(--w) * .5) var(--y), calc(var(--x) + var(--w) * .618) calc(var(--y) + var(--w) * .3633),
+    calc(var(--x) + var(--w)) calc(var(--y) + var(--w) * .3633), calc(var(--x) + var(--w) * .691) calc(var(--y) + var(--w) * .5878),
+    calc(var(--x) + var(--w) * .809) calc(var(--y) + var(--w) * .9511), calc(var(--x) + var(--w) * .5) calc(var(--y) + var(--w) * .7265),
+    calc(var(--x) + var(--w) * .191) calc(var(--y) + var(--w) * .9511), calc(var(--x) + var(--w) * .309) calc(var(--y) + var(--w) * .5878),
+    var(--x) calc(var(--y) + var(--w) * .3633), calc(var(--x) + var(--w) * .382) calc(var(--y) + var(--w) * .3633));
 }
+.hueco:nth-child(1) { --w: 19vw; --x: 35vw; --y: 19vh; }
+.hueco:nth-child(2) { --w: 33vw; --x: 4vw; --y: 43vh; }
+.hueco:nth-child(3) { --w: 35vw; --x: 63vw; --y: 21vh; }
+.hueco img:first-child { image-rendering: pixelated; }
+.hueco .clara { opacity: 0; transition: opacity .5s; }
+.hueco:hover .clara { opacity: 1; }
 
 .landing h1 {
   position: absolute; z-index: 3; left: 0; right: 0; top: 67vh; text-align: center;
@@ -76,9 +86,8 @@
 
 @media (max-width: 700px) {
   .landing .foto, .huecos img { object-position: 55% center; }
-  .huecos img {
-    mask-size: 34vw auto, 52vw auto, 56vw auto;
-    mask-position: 30vw 14vh, -6vw 52vh, 50vw 28vh;
-  }
+  .hueco:nth-child(1) { --w: 34vw; --x: 30vw; --y: 14vh; }
+  .hueco:nth-child(2) { --w: 52vw; --x: -6vw; --y: 52vh; }
+  .hueco:nth-child(3) { --w: 56vw; --x: 50vw; --y: 28vh; }
   .landing h1 { top: 62vh; }
 }

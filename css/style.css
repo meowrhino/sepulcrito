@@ -14,6 +14,7 @@
   --guion: Pinyon, "Snell Roundhand", "Apple Chancery", cursive;
   --letra: "Times New Roman", Times, serif;   /* la de los textos: la de siempre, pequeña y en minúscula */
   --pie: 3.4rem;   /* lo que ocupa el menú de abajo */
+  --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='522.13' height='496.575' viewBox='0 0 522.13 496.575'%3E%3Cpath d='M261.065 0L322.694 189.675H522.13L360.783 306.9L422.412 496.575L261.065 379.35L99.718 496.575L161.347 306.9L0 189.675H199.436L261.065 0Z'/%3E%3C/svg%3E");   /* la estrella del Figma, de máscara */
 }
 body   { --fondo: #fff; --tinta: #000; --menu: #000; --activa: #ff69b4; --estrella: #d9d9d9; --astro: #ff69b4; --titular: Anton, Impact, sans-serif; --bg: var(--fondo); }
 .home  { --menu: #fff; --activa: #000; }
@@ -25,65 +26,75 @@ img { display: block; max-width: 100%; height: auto; }
 video { display: block; background: #000; max-width: 100%; height: auto; }
 a { color: inherit; }
 
-/* el menú: texto suelto abajo, sin barra; la estrella lleva a la home */
+/* el menú: texto suelto, siempre abajo y en el centro, sin franja: lo de la página pasa por
+   debajo. La estrella lleva a la home */
 .menu {
   position: fixed; z-index: 5; left: 0; right: 0; bottom: 0;
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em 1.4em;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .3em 1.4em;
   padding: 1em 4vw; font-size: 17px; line-height: 1; pointer-events: none;
 }
-/* fuera de la home, con el fondo de la página: las fotos pasan por debajo, no por encima */
-body:not(.home) .menu { background: var(--fondo); pointer-events: auto; }
 .menu a { color: var(--menu); text-decoration: none; pointer-events: auto; }
+/* fuera de la home, cada palabra sobre su trozo de fondo: sobre el fondo no se ve; sobre una
+   foto que pasa por debajo, se sigue leyendo */
+body:not(.home) .menu { gap: .3em .7em; }
+body:not(.home) .menu a { background: var(--fondo); padding: .2em .35em; }
 .menu a:hover, .menu a[aria-current] { color: var(--activa); }
 .menu-casa svg { width: 1.05em; height: 1.05em; fill: currentColor; vertical-align: -.12em; }
 
 /* ---------- lo común ---------- */
 
-.cabecera { position: relative; height: calc(100svh - var(--pie)); overflow: hidden; }
-.cabecera h1, .proyecto-titulo, .ficha-titulo { font-family: var(--titular); font-weight: 400; }
-.cabecera h1 { position: absolute; left: 2vw; bottom: -.18em; font-size: 31vw; line-height: 1; }
-.cabecera-estrella { position: absolute; fill: var(--estrella); }
-/* el gesto: la estrella de cada sección gira mientras bajas */
-@supports (animation-timeline: scroll()) {
-  .cabecera-estrella { animation: girar linear both; animation-timeline: scroll(); }
-}
-@keyframes girar { to { rotate: 144deg; } }
+/* La estrella de los índices (js/astro.js): un hueco con la foto dentro, en color y en
+   mosaico, con su halo; al pasar se despixela. Sin JS, la foto con la forma de la estrella. */
+.cielo .astro, .parte .astro { position: relative; aspect-ratio: 522.13 / 496.575; filter: drop-shadow(0 0 max(.35vw, 3px) var(--astro)) drop-shadow(0 0 max(1.2vw, 9px) var(--astro)); }
+.sin-js { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; -webkit-mask: var(--forma) center / contain no-repeat; mask: var(--forma) center / contain no-repeat; }
 
-.enlaces, .ficha-año, .siguiente { font-size: 15px; }
+/* lo que solo se lee (un lector de pantalla, un buscador) */
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.cielo h1, .cabecera h1, .proyecto-titulo { font-family: var(--titular); font-weight: 400; }
+.enlaces, .siguiente { font-size: 15px; }
 .siguiente, .enlaces a, .partes a { text-decoration: none; }
-.siguiente:hover, .enlaces a:hover, .partes a:hover, .partes a[aria-current] { text-decoration: underline; }
+.siguiente:hover, .enlaces a:hover, a.pieza-titulo:hover { text-decoration: underline; }
 .texto { font-family: var(--letra); font-size: 17px; line-height: 1.5; max-width: 36em; margin-top: 1em; }
 .enlaces { list-style: none; padding: 0; margin-top: 1em; line-height: 1.6; }
 
-/* ---------- obra: rosa, estrella blanca, letra de mano; las obras en collage ---------- */
+/* ---------- obra: rosa, letra de mano; cada obra, una estrella ---------- */
 
-.obra .cabecera-estrella { width: 43vw; right: -4vw; top: -8vw; }
-
-.obras { display: flex; flex-direction: column; padding: 8vh 0 16vh; }
-.ficha { position: relative; display: block; text-decoration: none; width: var(--w); margin-left: var(--x); margin-top: 4vh; }
-.ficha:nth-child(5n+1) { --w: 36vw; --x: 8vw; }
-.ficha:nth-child(5n+2) { --w: 28vw; --x: 62vw; }
-.ficha:nth-child(5n+3) { --w: 42vw; --x: 30vw; }
-.ficha:nth-child(5n+4) { --w: 26vw; --x: 4vw; }
-.ficha:nth-child(5n+5) { --w: 34vw; --x: 56vw; }
-.ficha img { width: 100%; max-height: 70vh; object-fit: cover; transition: translate .3s; }
-.ficha:hover img { translate: 0 -.6vw; }
-.ficha-titulo { display: inline-block; font-size: clamp(40px, 5vw, 84px); line-height: .9; margin-top: .15em; }
+/* Un cielo es una pantalla con 7 estrellas (a partir de la octava, otro cielo debajo). Cada
+   una, en su sitio (--x, --y) y con su tamaño (--w, en --u: lo que da el ancho o el alto de
+   la pantalla, lo que antes se acabe). El título, abajo a la izquierda, que queda libre. */
+/* overflow-y: lo que le sobra al título por abajo no alarga la página */
+.cielo { position: relative; height: calc(100svh - var(--pie)); overflow-y: clip; --u: min(1vw, 1.75svh); }
+.cielo h1 { position: absolute; left: 2vw; bottom: -.18em; font-size: min(31vw, 60svh); line-height: 1; pointer-events: none; }
+.ficha { position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * var(--u)); text-decoration: none; font: 13px/1.2 var(--letra); text-transform: lowercase; text-align: center; }
+.ficha:nth-of-type(1) { --x: 62vw; --y: 4%; --w: 24; }
+.ficha:nth-of-type(2) { --x: 4vw; --y: 6%; --w: 17; }
+.ficha:nth-of-type(3) { --x: 23vw; --y: 12%; --w: 19; }
+.ficha:nth-of-type(4) { --x: 44vw; --y: 4%; --w: 16; }
+.ficha:nth-of-type(5) { --x: 40vw; --y: 38%; --w: 20; }
+.ficha:nth-of-type(6) { --x: 60vw; --y: 58%; --w: 18; }
+.ficha:nth-of-type(7) { --x: 80vw; --y: 50%; --w: 19; }
+.ficha-titulo { display: block; margin-top: .4em; }
+.ficha-titulo span { margin-left: .4em; }
+.ficha:hover .ficha-titulo, .ficha:focus-visible .ficha-titulo { color: var(--activa); }
 
 /* ---------- dirección creativa: blanco, serif ---------- */
 
-.dc .cabecera-estrella { width: 46vw; right: 6vw; bottom: -10vw; }
-.dc .cabecera h1 { font-size: 15vw; line-height: .82; bottom: 4vh; }
-
-.proyectos { padding: 10vh 4vw 16vh; }
-.proyectos .proyecto { display: block; text-decoration: none; border-top: 1px solid; padding: 1.5vh 0; }
-.proyectos .proyecto:last-child { border-bottom: 1px solid; }
-.proyecto-titulo { font-size: clamp(44px, 8vw, 140px); line-height: 1; }
-/* la portada aparece al pasar por el nombre, a la derecha (en el móvil, debajo). Dentro de
-   .proyectos: en las versiones de estilos/, .proyecto es también la clase del <body> de un proyecto */
-.proyectos .proyecto img { position: fixed; z-index: 2; right: 5vw; top: 50%; translate: 0 -50%; width: 30vw; max-height: 70vh; object-fit: cover; pointer-events: none; opacity: 0; transition: opacity .25s; }
-.proyectos .proyecto:hover img, .proyectos .proyecto:focus-visible img { opacity: 1; }
-.proyectos .proyecto:hover .proyecto-titulo { font-style: italic; }
+/* Los proyectos, tan grandes como quepan todos en una pantalla (--n: cuántos son). Una flecha
+   señala uno (.turno) y, a la derecha, salen tres fotos suyas en tres estrellas, tal cual
+   (sin mosaico), con su halo. js/site.js pasa la flecha de uno a otro; al señalar uno, ese. */
+.proyectos { padding: 6vh 4vw 4vh; }
+.proyectos .proyecto { display: block; text-decoration: none; }
+.proyecto-titulo { font-size: max(44px, min(9vw, (100svh - var(--pie) - 14vh) / var(--n))); line-height: 1; }
+.proyecto-titulo::before { content: "→"; display: inline-block; width: 0; overflow: hidden; vertical-align: bottom; transition: width .3s; }
+.turno .proyecto-titulo::before { width: 1.15em; }
+.luceros { position: fixed; z-index: 2; inset: 0 0 var(--pie) 0; pointer-events: none; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 0 max(.35vw, 3px) var(--astro)) drop-shadow(0 0 max(1.2vw, 9px) var(--astro)); }
+.turno .luceros { opacity: 1; }
+.lucero { position: absolute; aspect-ratio: 522.13 / 496.575; height: auto; max-width: none; object-fit: cover; -webkit-mask: var(--forma) center / contain no-repeat; mask: var(--forma) center / contain no-repeat; }
+.turno .lucero { pointer-events: auto; }
+.lucero:nth-child(1) { right: 20vw; top: 5%; width: min(32vw, 58svh); }
+.lucero:nth-child(2) { right: 3vw; top: 46%; width: min(20vw, 36svh); }
+.lucero:nth-child(3) { right: 40vw; top: 60%; width: min(16vw, 30svh); }
 
 /* ---------- un proyecto o una obra: de lado y por pantallas ---------- */
 
@@ -94,43 +105,52 @@ body.pieza { --alto: calc(100dvh - var(--pie)); height: 100dvh; overflow: hidden
 .tira::-webkit-scrollbar { display: none; }
 .pantalla { position: relative; flex: none; min-width: 100vw; height: 100dvh; padding: 4vh 4vw var(--pie); }
 
-/* el menú: abajo a la derecha y sin fondo, con el volver delante. Nada llega hasta su
-   franja salvo la estrella, que está a la izquierda */
-body.pieza .menu { justify-content: flex-end; background: none; pointer-events: none; }
-.volver { font: 15px/1 var(--letra); text-transform: lowercase; }
+/* el texto, arriba a la izquierda, pequeño y en dos columnas: de qué es (el título, el año; en
+   un proyecto por partes, sus partes, con una flecha en la que se está) y el texto */
+.pantalla-texto { position: relative; z-index: 2; display: grid; grid-template-columns: 11em minmax(0, 27em); column-gap: 2em; font: 13px/1.4 var(--letra); text-transform: lowercase; }
+.pieza-titulo { display: block; font: inherit; font-weight: 700; text-decoration: none; }
+.pieza-titulo span { display: block; font-weight: 400; }
+.pantalla-texto .texto { font: inherit; max-width: none; margin-top: 0; }
+.pieza-cuerpo .texto + .texto { margin-top: .7em; }
+.pieza-cuerpo .pieza-titulo + .texto { margin-top: 1.4em; }
+.pantalla-texto .enlaces { font: inherit; margin-top: 1.4em; }
+.partes { list-style: none; padding: 0; margin-top: 1.4em; }
+.partes a[aria-current]::before, .partes a:hover::before { content: "→ "; }
+.pantalla-texto .siguiente { display: inline-block; font: inherit; margin-top: 2.8em; }
 
-/* el texto, arriba a la izquierda */
-.pantalla-texto { position: relative; z-index: 2; max-width: 30em; font: 15px/1.35 var(--letra); text-transform: lowercase; }
-.pantalla-texto .texto, .pieza-titulo, .pantalla-texto .enlaces { font: inherit; }
-.pantalla-texto .texto { margin-top: .9em; }
-.partes + .pieza-titulo { margin-top: 2.4em; }
-.pieza-titulo span { margin-left: .6em; }
-.partes { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .9em 2.4em; max-width: 34em; }
-.partes li:nth-child(3n+2) { margin-top: 1.1em; }
-.pantalla-texto .siguiente { display: inline-block; margin-top: 2.4em; }
-
-/* la marca: la estrella grande, a la derecha y en medio, con el logo (o el título) encima.
-   La estrella es un hueco, siempre pixelada y de un color: la portada en 28 bloques (la
-   hace el build), en gris y multiplicada sobre --astro, con su halo. Al pasar, la foto
-   tal cual. */
-.marca { position: absolute; z-index: 1; right: 6vw; top: calc(var(--alto) / 2); translate: 0 -50%; width: min(46vw, 78vh); display: grid; place-items: center; pointer-events: none; }
-.marca > * { grid-area: 1 / 1; pointer-events: auto; }
-.marca-estrella { width: 100%; filter: drop-shadow(0 0 max(.4vw, 3px) var(--astro)) drop-shadow(0 0 max(1.2vw, 9px) var(--astro)); }
-.marca-forma {
-  --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='522.13' height='496.575' viewBox='0 0 522.13 496.575'%3E%3Cpath d='M261.065 0L322.694 189.675H522.13L360.783 306.9L422.412 496.575L261.065 379.35L99.718 496.575L161.347 306.9L0 189.675H199.436L261.065 0Z'/%3E%3C/svg%3E");
-  position: relative; aspect-ratio: 522.13 / 496.575; background: var(--astro);
-  -webkit-mask: var(--forma) center / 100% 100% no-repeat; mask: var(--forma) center / 100% 100% no-repeat;
+/* 1. el inicio y 4. el final: la portada de fondo, teñida del color de la sección (en gris,
+      multiplicada sobre el fondo y a medias, para que el texto se lea), el texto a la
+      izquierda y la estrella: un hueco en el tinte, con la foto en sus colores y en mosaico
+      (la portada en 64 bloques, que hace el build), con su halo; al pasar, la foto tal cual.
+      Es una capa de toda la pantalla recortada con la estrella (clip-path, que también
+      recorta dónde se toca): --w, su ancho; --x, --y, su esquina. Encima, el logo; si no
+      hay, debajo, el título, con la letra de la sección. */
+.inicio {
+  width: 100vw; overflow: hidden; background: var(--fondo); isolation: isolate;
+  --w: min(44vw, 72vh); --x: calc(94vw - var(--w)); --y: calc((var(--alto) - var(--w) * .951) / 2);
 }
-.marca-forma img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.marca-px { image-rendering: pixelated; filter: grayscale(1) contrast(1.15) brightness(1.2); mix-blend-mode: multiply; opacity: .8; }   /* .8: una foto oscura no se come el color */
+.inicio:has(.marca-titulo) { --w: min(40vw, 58vh); --y: calc((var(--alto) - var(--w) * .951) / 2 - 5vh); }
+.inicio-fondo, .marca-hueco img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.inicio-fondo { z-index: -1; filter: grayscale(1) contrast(.8) brightness(1.15); mix-blend-mode: multiply; opacity: .5; }
+.marca { position: absolute; inset: 0; z-index: 1; pointer-events: none; filter: drop-shadow(0 0 max(.4vw, 3px) var(--astro)) drop-shadow(0 0 max(1.2vw, 9px) var(--astro)); }
+.marca-hueco {
+  position: absolute; inset: 0; pointer-events: auto;
+  clip-path: polygon(
+    calc(var(--x) + var(--w) * .5) var(--y), calc(var(--x) + var(--w) * .618) calc(var(--y) + var(--w) * .3633),
+    calc(var(--x) + var(--w)) calc(var(--y) + var(--w) * .3633), calc(var(--x) + var(--w) * .691) calc(var(--y) + var(--w) * .5878),
+    calc(var(--x) + var(--w) * .809) calc(var(--y) + var(--w) * .9511), calc(var(--x) + var(--w) * .5) calc(var(--y) + var(--w) * .7265),
+    calc(var(--x) + var(--w) * .191) calc(var(--y) + var(--w) * .9511), calc(var(--x) + var(--w) * .309) calc(var(--y) + var(--w) * .5878),
+    var(--x) calc(var(--y) + var(--w) * .3633), calc(var(--x) + var(--w) * .382) calc(var(--y) + var(--w) * .3633));
+}
+.marca-px { image-rendering: pixelated; }
 .marca-foto { opacity: 0; transition: opacity .5s; }
-.marca:hover .marca-foto { opacity: 1; }
-.logo { position: relative; translate: 0 6%; width: auto; max-width: 62%; max-height: 42%; pointer-events: none; }
-.marca-titulo { position: relative; translate: 0 6%; max-width: 100%; text-align: center; font: italic clamp(48px, 6.5vw, 130px)/.85 var(--letra); text-transform: lowercase; letter-spacing: -.02em; pointer-events: none; }
+.marca-hueco:hover .marca-foto { opacity: 1; }
+.logo, .marca-titulo { position: absolute; z-index: 2; left: calc(var(--x) + var(--w) / 2); pointer-events: none; }
+.logo { top: calc(var(--y) + var(--w) * .553); translate: -50% -50%; width: auto; max-width: calc(var(--w) * .62); max-height: calc(var(--w) * .4); }
+/* un título más ancho que la estrella se sale por los dos lados por igual; si no cabe, parte en dos líneas */
+.marca-titulo { top: calc(var(--y) + var(--w) * .951); translate: -50% 0; width: max-content; max-width: calc(var(--w) + 10vw); margin-top: .12em; text-align: center; font: 400 clamp(44px, 6vw, 120px)/.85 var(--titular); text-transform: lowercase; }
 
-/* 1. el inicio y 4. el final: el fondo de la sección, el texto a la izquierda y la estrella */
-.inicio { width: 100vw; }
-.inicio .pantalla-texto { max-width: min(30em, 42vw); max-height: calc(var(--alto) - 4vh); overflow-y: auto; scrollbar-width: none; }
+.inicio .pantalla-texto { max-width: 44vw; max-height: calc(var(--alto) - 4vh); overflow-y: auto; scrollbar-width: none; }
 
 /* 2. las fotos (o las partes de un proyecto, cada una con su foto): una al lado de otra,
       con aire, a distintas alturas */
@@ -139,8 +159,9 @@ body.pieza .menu { justify-content: flex-end; background: none; pointer-events: 
 .fila > :nth-child(4n+2) { align-self: flex-start; height: calc(var(--alto) * .5); }
 .fila > :nth-child(4n+3) { align-self: flex-end; height: calc(var(--alto) * .58); }
 .fila > :nth-child(4n+4) { height: calc(var(--alto) * .8); }
-.fila .parte { height: auto; text-decoration: none; font: 15px/1.35 var(--letra); text-transform: lowercase; }
-.parte img { width: auto; max-width: none; height: calc(var(--alto) * .6); }
+.estrellas { gap: 5vw; }
+.fila .parte { width: calc(var(--alto) * .46); height: auto; text-decoration: none; font: 13px/1.2 var(--letra); text-transform: lowercase; text-align: center; }
+.fila .parte:nth-child(3n+1) { width: calc(var(--alto) * .58); }
 .parte span { display: block; margin-top: .5em; }
 .parte:hover span { text-decoration: underline; }
 
@@ -154,12 +175,15 @@ body.pieza .menu { justify-content: flex-end; background: none; pointer-events: 
 
 /* ---------- tattoo: rojo, Irish Grover ---------- */
 
-.tattoo .cabecera-estrella { width: 43vw; left: -6vw; top: -6vw; }
-.tattoo .cabecera h1 { font-size: 26vw; bottom: -.1em; }
-.tattoo-citas { position: absolute; right: 4vw; top: 4vh; font-size: clamp(18px, 2vw, 28px); text-align: right; }
-.tattoo-citas a { color: var(--activa); text-decoration: none; }
-.tattoo-citas a:hover { color: var(--tinta); }
-.tatuajes { columns: 3; column-gap: 1.2vw; padding: 4vh 4vw 12vh; }
+/* la cabecera: el título y, debajo, las citas corriendo (como el lema de la home), que llevan
+   a instagram. Ocupa media pantalla: debajo ya asoman las fotos */
+.cabecera { overflow-x: clip; padding-top: 1vh; }
+.cabecera h1 { padding-left: 2vw; font-size: min(26vw, 40svh); line-height: .8; }
+.tattoo-citas { display: flex; width: max-content; white-space: nowrap; text-decoration: none; font: clamp(30px, 4.4vw, 64px)/1.3 var(--guion); animation: correr 40s linear infinite; }
+.tattoo-citas span { padding-right: .3em; }
+.tattoo-citas:hover { color: var(--activa); }
+@keyframes correr { to { transform: translateX(-50%); } }
+.tatuajes { columns: 3; column-gap: 1.2vw; padding: 2vh 4vw 12vh; }
 .tatuajes a { display: block; margin-bottom: 1.2vw; break-inside: avoid; }
 .tatuajes img { width: 100%; }
 
@@ -179,35 +203,35 @@ body.pieza .menu { justify-content: flex-end; background: none; pointer-events: 
 
 @media (max-width: 700px) {
   .menu { gap: .5em 1.1em; padding: .9em 4vw; font-size: 16px; }
-  .cabecera h1 { font-size: 46vw; }
-  .obra .cabecera-estrella { width: 70vw; right: -14vw; top: 6vh; }
-  .ficha:nth-child(odd) { --w: 78vw; --x: 4vw; }
-  .ficha:nth-child(even) { --w: 70vw; --x: 26vw; }
+  /* obra: el título arriba y las estrellas en dos columnas, a distinta altura */
+  .cielo { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5vw 4vw; padding: 5vw 4vw; }
+  .cielo h1 { position: static; grid-column: 1 / -1; font-size: 44vw; line-height: .85; margin-bottom: -8vw; }
+  .ficha { position: static; width: auto; }
+  .ficha:nth-of-type(even) { margin-top: 12vw; }
 
-  .dc .cabecera h1 { font-size: 21vw; }
-  .dc .cabecera-estrella { width: 80vw; right: -10vw; bottom: auto; top: 10vh; }
-  .proyectos .proyecto img { position: static; translate: none; opacity: 1; width: 64vw; max-height: none; margin: 1vh 0 1vh auto; }
+  /* dirección creativa: los nombres arriba y, debajo, dos estrellas del que señala la flecha */
+  .proyecto-titulo { font-size: min(12vw, 6.2svh); }
+  .luceros { inset: 50svh 0 var(--pie) 0; }
+  .lucero:nth-child(1) { left: 4vw; right: auto; top: 0; width: min(54vw, 30svh); }
+  .lucero:nth-child(2) { right: 4vw; top: 30%; width: min(38vw, 22svh); }
+  .lucero:nth-child(3) { display: none; }
 
-  /* un proyecto, hacia abajo; el menú, con su fondo (pasa por encima de las fotos) y el
-     volver en una flecha */
+  /* un proyecto, hacia abajo */
   body.pieza { height: auto; overflow: visible; padding-bottom: var(--pie); }
   .tira { display: block; height: auto; overflow: visible; overflow-x: clip; }
   .pantalla { min-width: 0; width: auto; height: auto; min-height: var(--alto); padding-bottom: 4vh; }
-  body.pieza .menu { justify-content: flex-start; background: var(--fondo); pointer-events: auto; }
-  .volver span { display: none; }
-  .inicio { display: flex; flex-direction: column; gap: 6vh; padding-bottom: 8vh; }
-  .inicio .pantalla-texto { max-width: none; max-height: none; overflow: visible; }
-  .marca { position: relative; right: auto; top: auto; translate: none; width: 88vw; margin: auto auto 0; }
-  .marca-titulo { font-size: 14vw; }
+  /* el texto arriba y la estrella abajo, con su sitio guardado */
+  .inicio, .inicio:has(.marca-titulo) { padding-bottom: 128vw; --w: 88vw; --x: 6vw; --y: calc(100% - 122vw); }
+  .inicio .pantalla-texto { max-width: none; max-height: none; overflow: visible; grid-template-columns: 7.5em minmax(0, 1fr); column-gap: 1.2em; }
+  .marca-titulo { font-size: 15vw; max-width: 92vw; }
   .fila { flex-direction: column; align-items: stretch; gap: 12vh; padding: 12vh 4vw; }
-  .fila > *, .fila > :nth-child(n), .parte img { align-self: auto; width: 100%; height: auto; }
+  .fila > *, .fila > :nth-child(n) { align-self: auto; width: 100%; height: auto; }
+  .estrellas { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw 4vw; }
   .videos { display: flex; flex-direction: column; gap: 12vh; padding: 12vh 0; }
   .videos video { width: 100%; height: auto; margin: 0; }
   .yt, .videos iframe { align-self: stretch; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 
-  .tattoo .cabecera-estrella { width: 80vw; left: -14vw; top: 8vh; }
-  .tattoo .cabecera h1 { font-size: 36vw; }
-  .tattoo-citas { left: 4vw; top: auto; bottom: 36vw; text-align: left; font-size: 18px; }
+  .cabecera h1 { font-size: 30vw; }
   .tatuajes { columns: 2; column-gap: 2vw; }
   .tatuajes a { margin-bottom: 2vw; }
 

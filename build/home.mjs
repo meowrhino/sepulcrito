@@ -19,7 +19,8 @@ export function home({ site, esc, r, link, version, pixel }) {
 </div>
 <main class="landing">
   <img class="foto" src="${r}assets/img/home.webp" alt="${esc(site.title)}">
-  <div class="huecos" aria-hidden="true"><img src="${r}${pixel('assets/img/home.webp')}" alt=""></div>
+  <div class="huecos" aria-hidden="true">
+${`    <div class="hueco"><img src="${r}${pixel('assets/img/home.webp')}" alt=""><img class="clara" src="${r}assets/img/home.webp" alt=""></div>\n`.repeat(3)}  </div>
   <h1><a href="${link('about/')}">${esc(site.title)}</a></h1>
   <p class="lema" aria-label="${esc(site.lema)}"><span aria-hidden="true">${lema}</span><span aria-hidden="true">${lema}</span></p>
 </main>

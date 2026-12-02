@@ -58,9 +58,10 @@
         "Instrument Serif",
         "Irish Grover",
         "Times",
-        "Georgia"
+        "Georgia",
+        "Helvetica"
       ],
-      "description": "Una de las letras de la web: \"Anton\", \"Italianno\", \"Pinyon\", \"Instrument Serif\", \"Irish Grover\", \"Times\" o \"Georgia\"."
+      "description": "Una de las letras de la web: \"Anton\", \"Italianno\", \"Pinyon\", \"Instrument Serif\", \"Irish Grover\", \"Times\", \"Georgia\" o \"Helvetica\"."
     },
     "seccion": {
       "type": "object",
