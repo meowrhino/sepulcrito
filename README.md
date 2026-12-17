@@ -33,10 +33,11 @@ Cada sección con su aspecto (sus colores y letras en `data/config.json`; lo dem
 [Figma](https://www.figma.com/design/UzpXb67tEoMRwDicfpqLYy/sepulcrito), que es la idea de partida,
 y de los mockups de la landing:
 
-- **home**: intro y landing rosa con la foto de L0rna; el menú abajo; «Sepulcrito» lleva al about. Las tres estrellas son las puertas de obra, dirección creativa y tattoo (las tres primeras del menú con sección): al pasar por una se enciende su palabra del menú, y al revés.
-- **obra**: rosa `#ff69b4`, Italianno. Cada obra, una estrella con su portada en mosaico (`js/astro.js`; al pasar se despixela): las 7 en una pantalla, cada una en su sitio (a partir de la octava, otra pantalla debajo); en el móvil, en dos columnas.
-- **dirección creativa**: blanco, Instrument Serif. Los nombres, tan grandes como quepan todos en una pantalla; una estrellita rosa va pasando de uno a otro (o se queda en el que se señala; manu, 2026-12-02: antes una flecha) y, al lado, tres estrellas fijas con tres fotos suyas, sin mosaico: al cambiar de proyecto se pixelan un momento y cambian de foto; en el móvil, las estrellas debajo.
-- **una obra o un proyecto** (manu, 2026-11-19): del color de su sección, de lado (en el
+- **home**: intro en negro y landing rosa con la foto de L0rna; el menú abajo; «Sepulcrito» lleva al about. Las tres estrellas son las puertas de obra, dirección creativa y tattoo (las tres primeras del menú con sección): al pasar por una se enciende su palabra del menú, y al revés.
+- **el índice de obra y de dirección creativa** (manu, 2026-12-17: obra, como dirección creativa): los nombres, tan grandes como quepan todos en una pantalla; una estrellita va pasando de uno a otro (o se queda en el que se señala; manu, 2026-12-02: antes una flecha) y, al lado, tres estrellas fijas con tres fotos suyas, sin mosaico: al cambiar se pixelan un momento y cambian de foto; en el móvil, las estrellas debajo.
+- **obra**: rosa `#ff69b4`, Italianno. Cada obra, su página (abajo).
+- **dirección creativa**: negro, Instrument Serif. **Una sola página, como mokakopa** (manu, 2026-12-17): debajo del índice, todos los proyectos (y las partes de Tattoox), cada uno una fila que va de lado (el logo o el título, el texto y los enlaces, y luego las fotos y los vídeos), con su ancla (`#tuttipari`, `#tattoox-riverland`), a la que bajan los nombres. Sin página propia, salvo uno escondido.
+- **una obra** (manu, 2026-11-19): del color de su sección, de lado (en el
   móvil, hacia abajo) y en **cuatro partes**, sin nada entre ellas: 1. el inicio (la estrella
   grande a la derecha, con el logo encima o el título debajo, y `text` a la izquierda);
   2. las fotos con aire; 3. los vídeos (los `.webm` y los de YouTube a pantalla entera; si no

@@ -62,10 +62,10 @@
 .lema span { padding-right: .3em; }
 @keyframes correr { to { transform: translateX(-50%); } }
 
-/* ---------- intro: blanco, la estrella, entrar ---------- */
+/* ---------- intro: negro, la estrella, entrar ---------- */
 
 /* debajo del 9 y el 10 de la transición de la casa */
-#intro { position: fixed; inset: 0; z-index: 8; background: #fff; display: none; transition: opacity .9s ease; }
+#intro { position: fixed; inset: 0; z-index: 8; background: #000; color: #fff; display: none; transition: opacity .9s ease; }
 .intro #intro { display: block; }
 .saliendo #intro { opacity: 0; pointer-events: none; }
 

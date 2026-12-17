@@ -1,5 +1,5 @@
 /* La intro de la home (build/home.mjs, css/home.css):
-   1. blanco hasta que la foto ha cargado;
+   1. negro hasta que la foto ha cargado;
    2. «Sepulcrito», la estrella con la foto pixelada dentro y «Content Destroyer.»;
    3. a los 2,6 s, o con un clic o una tecla, la estrella crece hasta llenar la
       pantalla y la foto se despixela;

@@ -13,16 +13,16 @@
    Las páginas:
 
      ''                                   la home (su plantilla, build/home.mjs; su CSS, css/home.css)
-     obra/                                las obras, cada una en su estrella, en una pantalla
-     obra/<slug>/                         una obra, como un proyecto (abajo)
-     direccion-creativa/                  los proyectos, en lista; una estrella va pasando de uno a
-                                          otro y, al lado, tres estrellas con sus fotos
-     direccion-creativa/<slug>/           un proyecto, de lado (en el móvil, hacia abajo) y en
-                                          cuatro partes: el inicio (la estrella con el logo y el
-                                          texto), las fotos, los vídeos (.webm y YouTube) y el
-                                          final (como el inicio, con text2)
-     direccion-creativa/<slug>/<parte>/   una parte de un proyecto (Tattoox → Riverland), igual
-     tattoo/                              el título, las citas corriendo y las fotos de tattoo/,
+     obra/                                las obras, en lista; una estrellita va pasando de una a
+                                          otra y, al lado, tres estrellas con sus fotos
+     obra/<slug>/                         una obra, de lado (en el móvil, hacia abajo) y en cuatro
+                                          partes: el inicio (la estrella con el logo y el texto),
+                                          las fotos, los vídeos (.webm y YouTube) y el final (como
+                                          el inicio, con text2)
+     direccion-creativa/                  arriba, la lista, como la de obra; debajo, todos los
+                                          proyectos (y las partes de Tattoox), cada uno una fila
+                                          que va de lado, con su ancla
+     tattoo/                             el título, las citas corriendo y las fotos de tattoo/,
                                           en columnas, que ya asoman
      about/                               el nombre y el lema encima del texto, y su foto
 
@@ -210,21 +210,32 @@ ${path ? `  <a class="menu-casa" href="${link('')}" aria-label="home">${estrella
 `;
   }
 
+  /* ── el índice de obra y de dirección creativa ── */
+
+  /** Tres fotos de un proyecto para sus estrellas: la portada y las dos siguientes. */
+  const tres = (p) => [...new Map([p.cover, ...p.images, ...p.groups.flatMap((g) => g.images)].filter((m) => !m.video).map((m) => [m.src, m])).values()].slice(0, 3);
+  /** Los nombres de una lista, tan grandes como quepan todos en una pantalla (--n: cuántos son),
+      y al lado tres estrellas fijas (.luceros) con tres fotos del que señala la estrellita
+      (.turno; las fotos, en data-fotos): js/site.js la pasa de uno a otro (al señalar uno, ese)
+      y las estrellas cambian de foto pixelándose un momento. `href(p)`: adónde lleva cada
+      nombre (una obra, a su página; un proyecto, a su ancla más abajo). */
+  const indice = (nombre, lista, href) => `<section class="indice">
+<h1 class="oculto">${esc(nombre)}</h1>
+<nav class="proyectos" style="--n:${lista.length}" aria-label="${esc(nombre)}">
+${lista.map((p, i) => `  <a class="proyecto${i ? '' : ' turno'}" href="${href(p)}" data-fotos="${tres(p).map((m) => src(mini(m))).join(' ')}"><span class="proyecto-titulo">${esc(p.title)}</span></a>`).join('\n')}
+</nav>
+${lista.length ? `<a class="luceros" href="${href(lista[0])}" tabindex="-1" aria-hidden="true">
+${tres(lista[0]).map((m) => `  <div class="astro" data-limpia data-src="${src(mini(m))}"><noscript><img class="sin-js" src="${src(mini(m))}" alt=""></noscript></div>`).join('\n')}
+</a>` : ''}
+</section>`;
+
   /* ── obra ── */
 
   const obra = visibles('obra');
   const obraIndex = () => pagina({
     path: 'obra/', title: site.lists.obra.name, seccion: 'obra', image: obra[0]?.cover,
     description: `${site.lists.obra.name} de ${site.title}: ${obra.map((p) => p.title).join(', ')}.`,
-    /* cada 7 obras, un cielo (una pantalla): el CSS coloca 7 estrellas */
-    body: () => E?.obra ? E.obra(ctx) : `<main>
-${Array.from({ length: Math.ceil(obra.length / 7) || 1 }, (_, c) => `<section class="cielo">
-${c ? '' : `  <h1>${esc(site.lists.obra.name)}</h1>\n`}${obra.slice(c * 7, c * 7 + 7).map((p) => `  <a class="ficha" href="${link(p.path)}">
-    ${mosaico([src(mini(p.cover))], 16)}
-    <span class="ficha-titulo">${esc(p.title)}${p.year ? ` <span>${p.year}</span>` : ''}</span>
-  </a>`).join('\n')}
-</section>`).join('\n')}
-</main>`,
+    body: () => E?.obra ? E.obra(ctx) : `<main>\n${indice(site.lists.obra.name, obra, (p) => link(p.path))}\n</main>`,
   });
 
   const siguiente = (p) => { const l = visibles(p.section); return l[(l.indexOf(p) + 1) % l.length] || l[0]; };
@@ -238,24 +249,37 @@ ${c ? '' : `  <h1>${esc(site.lists.obra.name)}</h1>\n`}${obra.slice(c * 7, c * 7
 
   /* ── dirección creativa ── */
 
+  /* Una página sola, como mokakopa: arriba el índice, y debajo todos los proyectos, cada uno con
+     su ancla (#slug; una parte, #slug-parte), a la que llevan los nombres. */
   const dc = visibles('direccion-creativa');
-  /** Tres fotos de un proyecto para sus estrellas: la portada y las dos siguientes. */
-  const tres = (p) => [...new Map([p.cover, ...p.images, ...p.groups.flatMap((g) => g.images)].filter((m) => !m.video).map((m) => [m.src, m])).values()].slice(0, 3);
   const dcName = site.lists['direccion-creativa'].name;
+  /** Un proyecto (o una parte, `g`), una fila que va de lado: primero el texto (el logo o el
+      título, el año, los créditos, los enlaces y, en un proyecto por partes, sus partes), y
+      luego las fotos y los vídeos. */
+  function bloque(p, g) {
+    const yo = g || p;
+    const titulo = g ? `${p.title} · ${g.title}` : p.title;
+    const yts = (yo.links || []).filter(youtube);
+    return `<section class="bloque" id="${p.slug}${g ? `-${g.slug}` : ''}">
+<div class="galeria">
+  <div class="bloque-texto">
+    <h2>${!g && p.logo ? `<img class="bloque-logo" src="${src(p.logo.src)}" width="${p.logo.w}" height="${p.logo.h}" alt="${esc(p.title)}">` : `${g ? `<span>${esc(p.title)}</span> ` : ''}${esc(yo.title)}`}</h2>
+${yo.year ? `    <p class="marca-fecha">${yo.year}</p>\n` : ''}    <div class="pieza-cuerpo${corto(yo.text) ? ' corto' : ''}">
+${parrafos(yo.text)}
+${puertas((yo.links || []).filter((l) => !youtube(l)))}
+    </div>
+${!g && p.groups.length ? `    <ul class="partes">\n${p.groups.map((x) => `      <li><a href="#${p.slug}-${x.slug}">${esc(x.title)}</a></li>`).join('\n')}\n    </ul>\n` : ''}  </div>
+${[...yo.images.map((m, i) => pieza(m, `${titulo}, ${i + 1}`, true)), ...yts.map((l) => embed(l, titulo))].map((x) => `  ${x}`).join('\n')}
+</div>
+</section>`;
+  }
   const dcIndex = () => pagina({
     path: 'direccion-creativa/', title: dcName, seccion: 'dc', image: dc[0]?.cover,
     description: `${dcName} de ${site.title}: ${dc.map((p) => p.title).join(', ')}.`,
-    /* --n: cuántos son, para que quepan en una pantalla. .turno: el que señala la estrella. Al
-       lado, tres estrellas fijas (.luceros, que también es un enlace al que toca) con sus tres
-       fotos (data-fotos): js/site.js pasa la estrella de uno a otro (al señalar uno, ese) y las
-       estrellas cambian de foto pixelándose un momento */
-    body: () => E?.dc ? E.dc(ctx) : `<h1 class="oculto">${esc(dcName)}</h1>
-<main class="proyectos" style="--n:${dc.length}">
-${dc.map((p, i) => `  <a class="proyecto${i ? '' : ' turno'}" href="${link(p.path)}" data-fotos="${tres(p).map((m) => src(mini(m))).join(' ')}"><span class="proyecto-titulo">${esc(p.title)}</span></a>`).join('\n')}
-</main>
-${dc.length ? `<a class="luceros" href="${link(dc[0].path)}" tabindex="-1" aria-hidden="true">
-${tres(dc[0]).map((m) => `  <div class="astro" data-limpia data-src="${src(mini(m))}"><noscript><img class="sin-js" src="${src(mini(m))}" alt=""></noscript></div>`).join('\n')}
-</a>` : ''}`,
+    body: () => E?.dc ? E.dc(ctx) : `<main>
+${indice(dcName, dc, (p) => `#${p.slug}`)}
+${dc.flatMap((p) => [bloque(p), ...p.groups.map((g) => bloque(p, g))]).join('\n')}
+</main>`,
   });
 
   /* La portada de un proyecto está quieta de fondo en toda su página (.fondo-fijo, en tira()),
@@ -403,6 +427,7 @@ ${site.email ? `    <a class="siguiente" href="mailto:${esc(site.email)}">email 
     ['about/', aboutPagina],
   ]);
   for (const p of projects) {
+    if (p.section === 'direccion-creativa' && !p.hidden && !E) continue;   // van dentro de su índice; uno escondido, y las versiones de prueba, con su página
     pages.set(p.path, () => proyecto(p));
     for (const g of p.groups) pages.set(`${p.path}${g.slug}/`, () => proyecto(p, g));
   }

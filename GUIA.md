@@ -91,9 +91,17 @@ luego los pasos 3 a 5.
 
 ## 3. Lo que más vas a hacer
 
-### Cómo es la página de una obra o de un proyecto
+### Cómo es la página de una obra, y un proyecto en dirección creativa
 
-Se lee de lado (en el móvil, hacia abajo), en cuatro partes:
+**Dirección creativa es una sola página**: arriba, la lista de nombres; debajo,
+todos los proyectos, uno detrás de otro, y cada nombre de la lista baja al suyo.
+Cada proyecto es una fila que va de lado: primero el logo (o el título), el
+año, el texto (`text`) y los enlaces, y luego sus fotos (`photos`) y sus vídeos.
+Un proyecto por partes, como Tattoox, lleva la lista de sus partes, y cada
+parte va debajo, con su fila.
+
+**Una obra tiene su página**, que se lee de lado (en el móvil, hacia abajo), en
+cuatro partes:
 
 1. **El inicio**: la estrella con el logo (o el título) y el texto (`text`).
    De fondo, en toda la página, la portada (`cover`) teñida del color de la
@@ -102,7 +110,8 @@ Se lee de lado (en el móvil, hacia abajo), en cuatro partes:
 3. **Los vídeos**: los suyos (`.webm`) y los de YouTube (`links`). Si no hay,
    esta parte no sale.
 4. **El final**: como el inicio, con el segundo texto (`text2`). Si no hay
-   `text2`, sale otra vez `text`.
+   `text2`, sale otra vez `text`. En dirección creativa no hay final: `text2`
+   no sale.
 
 ### Cambiar el texto de una obra o de un proyecto
 
@@ -289,7 +298,7 @@ La imagen que sale al compartir el enlace y las fotos pequeñas de las listas
 | `photos` | las fotos y vídeos, en orden (los vídeos salen en su parte) | `["1", "2", "3"]` |
 | `links` | *(opcional)* enlaces de fuera; los de YouTube se ven en la página | `["https://youtube.com/…"]` |
 | `logo` | *(opcional)* el número de la foto del logo, que sale encima de la estrella al principio y al final. Mejor con fondo transparente (un PNG sin fondo: imgToWeb lo respeta) | `"1"` |
-| `groups` | *(opcional)* el proyecto por partes, cada una con su página, como Tattoox: `slug`, `title`, `text`, `text2`, `links`, `photos` | ver `tattoox` |
+| `groups` | *(opcional)* el proyecto por partes, cada una con su fila debajo de la suya, como Tattoox: `slug`, `title`, `text`, `text2`, `links`, `photos` | ver `tattoox` |
 
 **VS Code te ayuda**: al pasar el ratón por un campo te dice qué es, al empezar
 a escribir uno nuevo te propone los que hay, y uno mal escrito (`"covr"`) sale

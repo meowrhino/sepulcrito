@@ -10,8 +10,8 @@
       "text_font": "Helvetica"
     },
     "direccion-creativa": {
-      "background": "#ffffff",
-      "color": "#000000",
+      "background": "#000000",
+      "color": "#ffffff",
       "highlight": "#ff69b4",
       "star": "#ff69b4",
       "title_font": "Instrument Serif",
