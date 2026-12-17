@@ -266,6 +266,13 @@ ${web.listed.map((p) => `  <url><loc>${esc(web.abs(p) ?? `/${p}`)}</loc></url>`)
 `);
 writeFileSync(join(OUT, 'robots.txt'), site.noindex ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${web.abs('sitemap.xml')}\n`);
 writeFileSync(join(OUT, '.nojekyll'), '');   // GitHub Pages: servir los archivos tal cual, sin Jekyll
+/* Las direcciones de cuando cada proyecto de dirección creativa tenía su página llevan a su
+   ancla en la lista (/direccion-creativa/tuttipari/ → /direccion-creativa/#tuttipari).
+   Lo lee Cloudflare (la copia de la clienta); GitHub Pages no, y ahí siguen dando 404. */
+const anclas = projects.filter((p) => p.section === 'direccion-creativa' && !p.hidden)
+  .flatMap((p) => [[p.slug, p.slug], ...p.groups.map((g) => [`${p.slug}/${g.slug}`, `${p.slug}-${g.slug}`])]);
+writeFileSync(join(OUT, '_redirects'), anclas.map(([viejo, ancla]) => [`/direccion-creativa/${viejo}/`, `/direccion-creativa/${viejo}`]
+  .map((de) => `${de} /direccion-creativa/#${ancla} 301`).join('\n')).join('\n') + '\n');
 
 const n = (s) => projects.filter((p) => p.section === s).length;
 if (estilos.length) console.log(`✓ y las versiones del diseño: ${estilos.map((e) => `/${e.nombre}/`).join(', ')}`);

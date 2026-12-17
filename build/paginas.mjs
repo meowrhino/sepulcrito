@@ -263,7 +263,7 @@ ${tres(lista[0]).map((m) => `  <div class="astro" data-limpia data-src="${src(mi
     return `<section class="bloque" id="${p.slug}${g ? `-${g.slug}` : ''}">
 <div class="galeria">
   <div class="bloque-texto">
-    <h2>${!g && p.logo ? `<img class="bloque-logo" src="${src(p.logo.src)}" width="${p.logo.w}" height="${p.logo.h}" alt="${esc(p.title)}">` : `${g ? `<span>${esc(p.title)}</span> ` : ''}${esc(yo.title)}`}</h2>
+    <h2>${!g && p.logo ? `<img class="bloque-logo" src="${src(p.logo.src)}" width="${p.logo.w}" height="${p.logo.h}" alt="${esc(p.title)}" loading="lazy">` : `${g ? `<span>${esc(p.title)}</span> ` : ''}${esc(yo.title)}`}</h2>
 ${yo.year ? `    <p class="marca-fecha">${yo.year}</p>\n` : ''}    <div class="pieza-cuerpo${corto(yo.text) ? ' corto' : ''}">
 ${parrafos(yo.text)}
 ${puertas((yo.links || []).filter((l) => !youtube(l)))}
